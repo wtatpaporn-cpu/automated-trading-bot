@@ -762,3 +762,74 @@ Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
 2026-11-27 15:28:59,ISRG,N/A,N/A,BUY,"Bought 1 whole shares. TP: 533.77, SL: 362.97"
 2026-11-27 15:28:59,NXPI,N/A,N/A,BUY,"Bought 2 whole shares. TP: 313.88, SL: 213.44"
 2026-11-27 15:28:59,REGN,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1227.13, SL: 834.45"
+2026-11-30 15:39:08,AAPL,33.67,142.3%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ABNB,27.80,35.8%,AI_PASS,"Airbnb demonstrates strong fundamentals with a solid return on equity of 35.8%, impressive revenue growth of 18.9%, and a reasonable P/E ratio of 27.79 for a high-growth tech and innovation leader."
+2026-11-30 15:39:08,ADP,23.41,78.9%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ADSK,17.40,55.5%,AI_PASS,"Autodesk exhibits strong financial characteristics suitable for an innovation leader, featuring a robust return on equity (55.5%), solid revenue growth (16.6%), and a reasonable P/E ratio (17.40) relative to its growth and profitability."
+2026-11-30 15:39:08,AEP,18.37,10.6%,AI_REJECT,"American Electric Power Company is a regulated electric utility company, which typically operates in a stable, traditional sector rather than being classified as a high-conviction innovation leader."
+2026-11-30 15:39:08,AMGN,18.68,78.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,AMZN,23.63,27.4%,AI_PASS,"Amazon exhibits strong revenue growth at 12.1% and a high ROE of 27.4%, coupled with a reasonable P/E ratio of 23.6, confirming its status as a high-conviction innovation leader."
+2026-11-30 15:39:08,APP,19.58,210.1%,AI_PASS,"Applovin Corporation demonstrates exceptional innovation leadership with a massive ROE of 210.1%, stellar revenue growth of 55.5%, and a reasonable P/E ratio of 19.58, indicating strong fundamental momentum and profitability."
+2026-11-30 15:39:08,AXON,38.99,7.6%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,BKNG,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,CCEP,20.98,23.5%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,CMCSA,7.23,11.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,COST,43.31,28.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,CPRT,18.45,16.2%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,CRWD,139.49,2.3%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,CRWV,-26.24,-63.9%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,CSX,21.87,26.4%,AI_REJECT,"While CSX Corporation has a solid ROE of 26.4% and decent revenue growth of 12.0%, a P/E ratio of 21.87 combined with its traditional railroad business model does not align with the characteristics of a high-conviction innovation leader."
+2026-11-30 15:39:08,CTAS,36.86,41.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,DDOG,52.63,6.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,DXCM,26.36,37.7%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,EXC,15.18,9.1%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,FANG,8.63,4.9%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,FAST,37.68,35.3%,AI_REJECT,"While Fastenal has a strong ROE of 35.3% and solid revenue growth of 15.5%, a P/E ratio of 37.68 is quite high and reflects mature, industrial distribution rather than high-conviction, disruptive innovation leadership."
+2026-11-30 15:39:08,FER,43.27,11.6%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,GEHC,15.21,20.0%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,GILD,17.33,-22.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,HON,22.88,44.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,HONA,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,IDXX,41.98,68.9%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,INTC,32.60,-9.6%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ISRG,34.49,17.9%,AI_PASS,"Intuitive Surgical demonstrates strong revenue growth of 21.7% and a solid ROE of 17.9%, justifying its premium P/E multiple as a leading innovator in robotic-assisted surgery."
+2026-11-30 15:39:08,KDP,13.54,6.0%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,LIN,27.13,17.7%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,LITE,13.41,-245.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,MAR,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,MDLZ,19.87,15.5%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,MRNA,-57.44,-34.5%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,MSTR,4.60,-21.6%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,NBIS,-31.23,1.5%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,NFLX,16.12,53.5%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,NXPI,13.92,28.7%,AI_PASS,"NXP Semiconductors N.V. demonstrates strong financial metrics with a healthy P/E ratio of 13.92, an impressive ROE of 28.7%, and solid revenue growth of 19.3%, aligning with the criteria for a high-conviction innovation leader in the semiconductor space."
+2026-11-30 15:39:08,ORLY,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,PANW,81.55,2.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,PAYX,18.17,47.1%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,PCAR,15.81,13.7%,AI_REJECT,"While PACCAR has a reasonable P/E ratio and decent ROE, traditional heavy-duty truck manufacturing does not typically fit the profile of a high-conviction innovation leader compared to tech-driven or disruptive sectors."
+2026-11-30 15:39:08,PDD,6.98,21.3%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,PEP,16.49,52.2%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,PYPL,9.93,23.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,QCOM,14.52,52.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,REGN,13.56,14.9%,AI_PASS,"Regeneron Pharmaceuticals demonstrates strong fundamentals with an attractive P/E ratio of 13.56, a solid ROE of 14.9%, and exceptional revenue growth of 36.3%, indicating strong innovation and market leadership in the biotech sector."
+2026-11-30 15:39:08,RKLB,751.33,-6.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ROP,19.53,13.2%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ROST,24.65,43.0%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,SBUX,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,SNPS,22.75,3.7%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,SPCX,N/A,N/A,REJECTED,Missing Data
+2026-11-30 15:39:08,TMUS,11.73,19.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,TRI,22.94,14.1%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,TSLA,188.87,3.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,TTWO,23.39,-6.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,VRTX,26.50,20.8%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,WDAY,13.41,16.3%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,WMT,39.95,20.6%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,XEL,17.71,11.4%,REJECTED,Failed Pre-Screen
+2026-11-30 15:39:08,ABNB,N/A,N/A,BUY,"Bought 3 whole shares. TP: 221.08, SL: 150.34"
+2026-11-30 15:39:08,ADSK,N/A,N/A,BUY,"Bought 2 whole shares. TP: 308.76, SL: 209.96"
+2026-11-30 15:39:08,AMZN,N/A,N/A,BUY,"Bought 2 whole shares. TP: 322.78, SL: 219.49"
+2026-11-30 15:39:08,APP,N/A,N/A,BUY,"Bought 1 whole shares. TP: 510.5, SL: 347.14"
+2026-11-30 15:39:08,ISRG,N/A,N/A,BUY,"Bought 1 whole shares. TP: 537.51, SL: 365.51"
+2026-11-30 15:39:08,NXPI,N/A,N/A,BUY,"Bought 2 whole shares. TP: 319.18, SL: 217.05"
+2026-11-30 15:39:08,REGN,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1223.81, SL: 832.19"

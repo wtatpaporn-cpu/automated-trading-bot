@@ -833,3 +833,78 @@ Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
 2026-11-30 15:39:08,ISRG,N/A,N/A,BUY,"Bought 1 whole shares. TP: 537.51, SL: 365.51"
 2026-11-30 15:39:08,NXPI,N/A,N/A,BUY,"Bought 2 whole shares. TP: 319.18, SL: 217.05"
 2026-11-30 15:39:08,REGN,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1223.81, SL: 832.19"
+2026-12-01 16:28:13,AAPL,33.18,142.3%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,ABNB,28.53,35.8%,AI_PASS,"Airbnb demonstrates strong fundamentals with a high ROE of 35.8% and robust revenue growth of 18.9%, coupled with a reasonable P/E ratio of 28.53 for an innovation leader in the travel technology sector."
+2026-12-01 16:28:13,ADP,23.16,78.9%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,ADSK,17.37,55.5%,AI_PASS,"Autodesk demonstrates strong financial metrics with a high Return on Equity (ROE) of 55.5% and solid revenue growth of 16.6%, alongside a reasonable P/E ratio of 17.37, supporting its status as an innovation leader in design and engineering software."
+2026-12-01 16:28:13,AEP,18.44,10.6%,AI_REJECT,"American Electric Power Company has a P/E ratio of 18.44, an ROE of 10.6%, and revenue growth of 13.7%. While it is a stable regulated utility with solid revenue growth, it operates in a traditional sector rather than being a high-conviction innovation leader."
+2026-12-01 16:28:13,AMGN,18.74,78.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,AMZN,23.48,27.4%,AI_PASS,"Amazon exhibits strong return on equity and solid revenue growth, consistent with a high-conviction innovation leader."
+2026-12-01 16:28:13,APP,20.90,210.1%,AI_PASS,"Applovin Corporation shows exceptionally strong revenue growth of 55.5% and a phenomenal ROE of 210.1%, combined with a reasonable P/E ratio of 20.90, making it a high-conviction innovation leader."
+2026-12-01 16:28:13,AVGO,17.71,44.2%,AI_PASS,"Broadcom demonstrates exceptional revenue growth, strong return on equity, and a reasonable valuation, qualifying it as an innovation leader with high conviction."
+2026-12-01 16:28:13,AXON,37.83,7.6%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,BKNG,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,CCEP,20.97,23.5%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,CMCSA,7.27,11.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,COST,42.98,28.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,CPRT,17.60,16.2%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,CRWD,142.38,2.3%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,CRWV,-28.93,-63.9%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,CSX,22.28,26.4%,AI_REJECT,"CSX Corporation operates in the traditional railroad transportation industry, which, while stable and profitable with a strong ROE, does not represent a high-conviction innovation leader focused on disruptive technology or high-growth emerging sectors."
+2026-12-01 16:28:13,CTAS,36.71,41.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,DDOG,55.12,6.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,DXCM,26.93,37.7%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,EXC,15.11,9.1%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,FANG,8.86,4.9%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,FAST,37.75,35.3%,AI_REJECT,"While Fastenal boasts an exceptional ROE of 35.3% and solid revenue growth, its P/E ratio of 37.75 is quite elevated, and its core business as an industrial distributor does not fit the profile of a high-conviction innovation leader."
+2026-12-01 16:28:13,FER,43.50,11.6%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,GEHC,15.30,20.0%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,GILD,17.26,-22.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,HON,23.65,44.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,HONA,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,IDXX,42.37,68.9%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,INTC,34.63,-9.6%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,KDP,13.64,6.0%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,LIN,26.69,17.7%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,LITE,14.24,-245.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,MAR,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,MDLZ,19.84,15.5%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,MPWR,29.90,24.5%,AI_PASS,"Monolithic Power Systems exhibits strong innovation leadership characteristics demonstrated by exceptional revenue growth of 63.1% and a healthy return on equity of 24.5%, combined with a reasonable P/E ratio for a high-growth technology company."
+2026-12-01 16:28:13,MRNA,-59.47,-34.5%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,MSTR,4.97,-21.6%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,NBIS,-34.82,1.5%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,NFLX,16.33,53.5%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,NXPI,14.46,28.7%,AI_PASS,"NXPI demonstrates strong fundamental metrics with a reasonable P/E ratio of 14.46, a high Return on Equity (ROE) of 28.7% indicating efficient capital allocation, and solid revenue growth of 19.3%, aligning with the profile of a strong innovation leader."
+2026-12-01 16:28:13,ODFL,27.00,26.0%,AI_REJECT,"While Old Dominion Freight Line exhibits a strong Return on Equity of 26.0% and solid revenue growth, its high P/E ratio of nearly 27 combined with its classification as a traditional LTL freight trucking company does not fit the profile of a high-conviction innovation leader."
+2026-12-01 16:28:13,ORLY,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,PANW,81.47,2.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,PAYX,17.93,47.1%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,PCAR,15.96,13.7%,AI_REJECT,"While PACCAR has a solid P/E ratio and ROE, it operates in the traditional heavy-duty truck manufacturing sector rather than as a high-conviction innovation leader with hyper-growth characteristics."
+2026-12-01 16:28:13,PDD,6.96,21.3%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,PEP,16.41,52.2%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,PYPL,10.06,23.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,QCOM,13.83,52.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,REGN,13.60,14.9%,AI_PASS,"Regeneron demonstrates strong fundamentals with a compelling P/E ratio of 13.6, a solid ROE of 14.9%, and exceptional revenue growth of 36.3%, supporting its status as an innovation leader."
+2026-12-01 16:28:13,RKLB,804.27,-6.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,ROP,19.66,13.2%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,ROST,23.68,43.0%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,SBUX,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,SNPS,23.24,3.7%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,SPCX,N/A,N/A,REJECTED,Missing Data
+2026-12-01 16:28:13,TMUS,11.78,19.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,TRI,22.46,14.1%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,TSLA,196.66,3.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,TTWO,23.16,-6.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,TXN,24.88,39.7%,AI_PASS,"Texas Instruments demonstrates strong financial performance with an exceptional ROE of 39.7%, robust revenue growth of 27.7%, and a reasonable P/E ratio of 24.88, positioning it well as a strong player in the semiconductor industry."
+2026-12-01 16:28:13,VRTX,26.30,20.8%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,WDAY,13.00,16.3%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,WMT,39.57,20.6%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,XEL,17.70,11.4%,REJECTED,Failed Pre-Screen
+2026-12-01 16:28:13,ISRG,N/A,N/A,SELL,Rebalance / Audit fail
+2026-12-01 16:28:13,ABNB,N/A,N/A,BUY,"Bought 3 whole shares. TP: 226.69, SL: 154.15"
+2026-12-01 16:28:13,ADSK,N/A,N/A,BUY,"Bought 2 whole shares. TP: 308.1, SL: 209.51"
+2026-12-01 16:28:13,AMZN,N/A,N/A,BUY,"Bought 2 whole shares. TP: 320.56, SL: 217.98"
+2026-12-01 16:28:13,APP,N/A,N/A,BUY,"Bought 1 whole shares. TP: 546.0, SL: 371.28"
+2026-12-01 16:28:13,AVGO,N/A,N/A,BUY,"Bought 1 whole shares. TP: 427.47, SL: 290.68"
+2026-12-01 16:28:13,MPWR,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1744.54, SL: 1186.29"
+2026-12-01 16:28:13,REGN,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1227.17, SL: 834.48"

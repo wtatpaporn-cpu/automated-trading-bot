@@ -974,3 +974,79 @@ Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
 2026-12-02 16:40:28,WMT,39.67,20.6%,REJECTED,Failed Pre-Screen
 2026-12-02 16:40:28,XEL,17.97,11.4%,REJECTED,Failed Pre-Screen
 2026-12-02 16:40:28,AVGO,N/A,N/A,SELL,Rebalance / Audit fail
+2026-12-03 16:44:04,AAPL,32.66,142.3%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,ABNB,28.59,35.8%,AI_PASS,"Airbnb demonstrates strong fundamentals with a high ROE of 35.8% and robust revenue growth of 18.9%, coupled with a reasonable P/E ratio of 28.59, positioning it well as an innovation leader in the travel sector."
+2026-12-03 16:44:04,ADP,23.14,78.9%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,AEP,18.84,10.6%,AI_REJECT,"American Electric Power Company is a regulated utility company rather than a high-conviction innovation leader, typically characterized by stable dividend yields and moderate growth rather than breakthrough technological innovation."
+2026-12-03 16:44:04,AMGN,18.94,78.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,AMZN,23.70,27.4%,AI_PASS,"Amazon exhibits strong fundamentals with a sustainable P/E of 23.7, an exceptional ROE of 27.4%, and robust double-digit revenue growth of 12.1%, cementing its status as a high-conviction innovation leader in cloud computing and e-commerce."
+2026-12-03 16:44:04,APP,18.85,210.1%,AI_PASS,"Applovin Corporation demonstrates exceptionally strong revenue growth of 55.5% and a phenomenal ROE of 210.1%, combined with a reasonable P/E ratio of 18.85 for a hyper-growth innovator, making it a high-conviction innovation leader."
+2026-12-03 16:44:04,AVGO,17.81,44.2%,AI_PASS,"Broadcom demonstrates phenomenal revenue growth of 85.5% alongside a very strong ROE of 44.2% and a reasonable P/E ratio of 17.81, indicating strong fundamental performance and innovation leadership."
+2026-12-03 16:44:04,AXON,36.71,7.6%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,BKNG,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,CCEP,21.52,23.5%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,CEG,19.85,18.3%,AI_PASS,"Constellation Energy Corporation demonstrates strong financial metrics with a healthy P/E ratio, a solid ROE of 18.3%, and exceptional revenue growth of 45.4%, positioning it well as a strong market player."
+2026-12-03 16:44:04,CMCSA,7.04,11.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,COST,43.79,28.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,CPRT,16.06,15.3%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,CRWD,164.81,2.3%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,CRWV,-31.26,-63.9%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,CSCO,18.37,30.4%,AI_REJECT,"While Cisco has a strong ROE and reasonable valuation, its historical revenue growth profile does not consistently align with high-conviction, hyper-growth innovation leaders in the current technology landscape."
+2026-12-03 16:44:04,CTAS,35.13,41.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,DDOG,61.63,6.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,DXCM,23.31,37.7%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,EXC,15.27,9.1%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,FANG,8.70,4.9%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,FAST,38.03,35.3%,AI_REJECT,"While Fastenal boasts an exceptional ROE of 35.3% and solid revenue growth of 15.5%, its valuation with a P/E ratio over 38 is quite stretched. Furthermore, as an industrial distributor rather than a disruptive technology or deep-innovation enterprise, it does not fit the profile of a high-conviction innovation leader despite its operational excellence."
+2026-12-03 16:44:04,FER,44.61,11.6%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,GEHC,15.01,20.0%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,GILD,16.99,-22.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,HON,23.96,44.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,HONA,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,IDXX,41.82,68.9%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,INTC,35.59,-9.6%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,KDP,13.77,6.0%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,LIN,27.00,17.7%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,LITE,15.65,-245.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,MAR,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,MDLZ,19.68,15.5%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,MPWR,31.20,24.5%,AI_PASS,"Monolithic Power Systems, Inc. demonstrates exceptional revenue growth of 63.1% alongside a robust ROE of 24.5%, signaling strong innovation leadership despite a premium P/E ratio of 31.2."
+2026-12-03 16:44:04,MRNA,-56.76,-34.5%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,MSTR,4.29,-21.6%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,NBIS,-37.93,1.5%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,NFLX,15.69,53.5%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,NXPI,15.40,28.7%,AI_PASS,"NXP Semiconductors N.V. demonstrates strong financial metrics with a healthy P/E ratio of 15.4, an impressive Return on Equity of 28.7%, and solid revenue growth of 19.3%, indicating strong market position and operational efficiency."
+2026-12-03 16:44:04,ODFL,26.96,26.0%,AI_PASS,"Old Dominion Freight Line exhibits exceptional financial quality with a strong Return on Equity of 26% and double-digit revenue growth of 13.1%, establishing itself as a dominant and efficient leader in the less-than-truckload freight transportation sector."
+2026-12-03 16:44:04,ORLY,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,PANW,95.57,2.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,PAYX,17.89,47.1%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,PCAR,16.56,13.7%,AI_REJECT,"While PACCAR has solid financial metrics such as a reasonable P/E ratio and decent ROE, it operates primarily in the traditional heavy-duty truck manufacturing sector rather than being categorized as a high-conviction innovation leader in disruptive technologies."
+2026-12-03 16:44:04,PDD,6.75,21.3%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,PEP,16.16,52.2%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,PLTR,72.56,40.9%,AI_PASS,"Palantir exhibits exceptional revenue growth and a high ROE, demonstrating strong leadership in the AI and data analytics innovation space, despite a high P/E ratio."
+2026-12-03 16:44:04,PYPL,9.86,23.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,QCOM,13.82,52.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,REGN,13.70,14.9%,AI_PASS,"Regeneron demonstrates strong revenue growth and healthy return on equity at a reasonable valuation, indicating solid fundamental strength and innovation leadership."
+2026-12-03 16:44:04,RKLB,849.12,-6.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,ROP,19.60,13.2%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,ROST,23.02,43.0%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,SBUX,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,SNPS,23.12,3.7%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,SPCX,N/A,N/A,REJECTED,Missing Data
+2026-12-03 16:44:04,TMUS,11.89,19.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,TRI,22.76,14.1%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,TSLA,197.59,3.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,TTWO,21.74,-6.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,VRTX,26.46,20.8%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,WDAY,12.83,16.3%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,WMT,39.04,20.6%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,XEL,17.92,11.4%,REJECTED,Failed Pre-Screen
+2026-12-03 16:44:04,ADSK,N/A,N/A,SELL,Rebalance / Audit fail
+2026-12-03 16:44:04,ABNB,N/A,N/A,BUY,"Bought 3 whole shares. TP: 226.74, SL: 154.18"
+2026-12-03 16:44:04,AMZN,N/A,N/A,BUY,"Bought 2 whole shares. TP: 324.5, SL: 220.66"
+2026-12-03 16:44:04,APP,N/A,N/A,BUY,"Bought 1 whole shares. TP: 494.76, SL: 336.43"
+2026-12-03 16:44:04,AVGO,N/A,N/A,BUY,"Bought 1 whole shares. TP: 429.97, SL: 292.38"
+2026-12-03 16:44:04,CEG,N/A,N/A,BUY,"Bought 2 whole shares. TP: 332.4, SL: 226.03"
+2026-12-03 16:44:04,ODFL,N/A,N/A,BUY,"Bought 3 whole shares. TP: 227.74, SL: 154.86"
+2026-12-03 16:44:04,PLTR,N/A,N/A,BUY,"Bought 3 whole shares. TP: 230.63, SL: 156.83"
+2026-12-03 16:44:04,REGN,N/A,N/A,BUY,"Bought 1 whole shares. TP: 1235.46, SL: 840.11"

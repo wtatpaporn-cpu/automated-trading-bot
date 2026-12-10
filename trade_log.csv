@@ -1329,3 +1329,65 @@ Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
 2026-12-09 16:10:18,WMT,38.66,20.6%,REJECTED,Failed Pre-Screen
 2026-12-09 16:10:18,XEL,17.42,11.4%,REJECTED,Failed Pre-Screen
 2026-12-09 16:10:18,MNST,N/A,N/A,SELL,Rebalance / Audit fail
+2026-12-10 16:09:40,AAPL,32.72,142.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,ABNB,29.42,35.8%,AI_PASS,"Airbnb demonstrates strong fundamentals with solid revenue growth of 18.9% and an exceptional Return on Equity (ROE) of 35.8%, coupled with a reasonable P/E ratio of 29.42 for a high-growth tech leader."
+2026-12-10 16:09:40,ADBE,6.54,61.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,ADP,23.47,78.9%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,AMGN,18.72,78.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,APP,21.05,210.1%,AI_PASS,"Applovin Corporation displays extraordinary fundamental strength with an exceptionally high Return on Equity (ROE) of 210.1% and a very robust Revenue Growth of 55.5%. These metrics highlight exceptional capital efficiency and rapid business expansion, pointing to strong leadership and innovation in its sector, supported by a reasonable P/E ratio given its growth profile."
+2026-12-10 16:09:40,AXON,42.23,7.6%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,BKNG,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,CCEP,21.59,23.5%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,CMCSA,7.53,11.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,COST,42.74,28.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,CPRT,17.92,15.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,CRWD,144.64,2.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,CRWV,-28.15,-63.9%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,CSCO,19.57,30.4%,AI_REJECT,"While Cisco Systems has a solid ROE and reasonable P/E ratio, its revenue growth is heavily driven by legacy hardware rather than disruptive innovation, and it is generally classified as a mature tech incumbent rather than a high-conviction innovation leader."
+2026-12-10 16:09:40,CTAS,35.97,41.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,DDOG,57.40,6.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,DXCM,24.38,37.7%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,EXC,14.83,9.1%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,FANG,8.50,4.9%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,FAST,37.06,35.3%,AI_REJECT,"While Fastenal boasts a strong ROE and revenue growth, its P/E ratio of 37.06 is quite high, and it operates as a traditional industrial distributor rather than a high-conviction innovation leader."
+2026-12-10 16:09:40,FER,42.82,11.6%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,FTNT,44.57,153.1%,AI_PASS,"Fortinet demonstrates exceptional quality with an outstanding ROE of 153.1% and robust revenue growth of 20.5%, justifying its premium P/E valuation of 44.57 as a leader in cybersecurity innovation."
+2026-12-10 16:09:40,GEHC,14.18,20.0%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,GILD,16.77,-22.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,HON,23.33,44.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,HONA,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,IDXX,41.65,68.9%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,INTC,30.48,-9.6%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,KDP,13.12,6.0%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,LIN,26.13,17.7%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,LITE,14.34,-245.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,MAR,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,MDLZ,19.53,15.5%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,MRNA,-57.54,-34.5%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,MSTR,3.75,-21.6%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,NBIS,-30.46,1.5%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,NFLX,15.88,53.5%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,NXPI,13.66,28.7%,AI_PASS,"NXPI demonstrates strong fundamentals with a solid ROE of 28.7%, robust revenue growth of 19.3%, and a reasonable P/E ratio of 13.66, indicating both high profitability and innovation leadership in the semiconductor space."
+2026-12-10 16:09:40,ORLY,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,PANW,91.05,2.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,PAYX,17.70,47.1%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,PCAR,15.68,13.7%,AI_REJECT,"While PACCAR has solid profitability and growth, it operates as a traditional heavy-duty truck manufacturer rather than a high-conviction innovation leader in disruptive technology."
+2026-12-10 16:09:40,PDD,6.96,21.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,PEP,15.58,52.2%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,PYPL,9.23,23.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,QCOM,12.68,52.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,RKLB,798.20,-6.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,ROP,19.35,13.2%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,ROST,21.25,43.0%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,SBUX,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,SNPS,19.06,2.7%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,SPCX,N/A,N/A,REJECTED,Missing Data
+2026-12-10 16:09:40,TMUS,11.30,19.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,TRI,22.87,14.1%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,TSLA,162.99,3.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,TTWO,21.73,-6.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,VRTX,26.64,20.8%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,WDAY,12.77,16.3%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,WMT,38.47,20.6%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,XEL,17.32,11.4%,REJECTED,Failed Pre-Screen
+2026-12-10 16:09:40,AMZN,N/A,N/A,SELL,Rebalance / Audit fail

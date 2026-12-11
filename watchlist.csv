@@ -1,105 +1,170 @@
-Watchlist 'Nasdaq 100'
+Watchlist 'Nasdaq 100 & SP100'
 
-Nasdaq 100
-Symbol,%Change,Close,Bid,Ask
-AAPL,-0.24%,356.27,355.33,355.40
-ABNB,-0.66%,186.78,185.00,185.60
-ADBE,-0.46%,243.08,240.75,242.70
-ADI,-0.27%,397.97,393.01,395.70
-ADP,-0.30%,309.93,304.75,312.00
-ADSK,+1.90%,259.48,260.70,264.39
-AEP,-1.00%,129.18,127.01,129.70
-ALAB,-5.02%,227.79,215.05,216.45
-ALNY,+5.91%,156.65,164.80,165.91
-AMAT,-2.09%,370.50,362.75,363.50
-AMD,-2.41%,534.06,521.19,521.25
-AMGN,-0.44%,467.06,464.10,465.00
-AMZN,-0.87%,266.66,264.33,264.40
-APP,+2.93%,393.68,405.22,405.70
-ARM,-6.90%,199.78,186.00,186.89
-ASML,-1.40%,1497.12,1476.00,1480.00
-AVGO,-1.99%,347.01,340.14,340.50
-AXON,+2.41%,307.11,312.00,314.50
-BKNG,-1.61%,161.20,158.00,158.99
-BKR,+1.43%,48.86,48.27,49.80
-CCEP,-0.46%,118.57,107.00,177.60
-CDNS,-3.40%,333.32,316.00,321.00
-CEG,-1.34%,282.40,278.00,280.20
-CMCSA,+0.49%,25.16,25.13,25.25
-COST,-0.04%,1106.21,1105.00,1106.48
-CPRT,+0.22%,31.83,31.90,32.00
-CRWD,+2.05%,226.61,230.85,231.90
-CRWV,-8.57%,56.60,51.75,51.76
-CSCO,-1.19%,95.64,94.45,94.48
-CSX,-0.74%,52.40,51.80,52.47
-CTAS,+0.11%,226.24,217.78,230.00
-DASH,-0.09%,171.51,170.00,171.29
-DDOG,-0.40%,184.46,183.90,184.40
-DXCM,-0.02%,83.33,82.00,83.30
-EXC,-0.31%,46.25,46.09,46.21
-FANG,0.00%,184.93,182.20,185.40
-FAST,0.00%,55.19,54.98,55.19
-FER,+0.43%,61.165,48.00,63.00
-FTNT,-0.85%,129.54,128.45,130.00
-GEHC,+1.42%,81.84,81.50,83.00
-GILD,-0.09%,168.08,166.83,168.05
-GOOG,-0.59%,292.52,290.71,290.85
-GOOGL,-0.58%,295.77,294.00,294.05
-HON,-0.44%,223.45,219.59,222.55
-HONA,-0.73%,166.23,162.13,165.16
-IDXX,-0.08%,704.23,648.40,720.00
-INTC,-1.69%,59.66,58.65,58.67
-INTU,-0.50%,341.70,340.00,341.70
-ISRG,+0.25%,439.89,440.00,444.40
-KDP,+2.74%,35.42,36.14,36.81
-KLAC,-4.26%,157.30,150.00,151.55
-LIN,+0.28%,522.49,523.22,524.99
-LITE,-6.83%,624.65,582.85,583.09
-LRCX,-4.70%,233.78,222.00,223.50
-MAR,-0.25%,423.16,420.35,422.00
-MCHP,-0.95%,62.08,60.00,61.20
-MDLZ,-0.99%,67.54,66.80,67.67
-MELI,+0.54%,1475.09,1480.00,1484.00
-META,-0.73%,641.69,637.00,637.05
-MNST,-0.26%,46.46,45.75,46.49
-MPWR,-5.13%,1447.40,1359.06,1380.00
-MRNA,-5.77%,231.35,217.12,218.00
-MRVL,-2.66%,156.76,152.30,152.70
-MSFT,-0.27%,523.88,522.21,522.50
-MSTR,-4.09%,114.41,109.65,109.74
-MU,-2.20%,778.31,761.05,761.21
-NBIS,-12.31%,128.64,112.80,113.30
-NFLX,-0.28%,62.15,61.95,61.98
-NVDA,-1.13%,162.85,161.00,161.04
-NXPI,-1.17%,265.09,256.00,264.50
-ODFL,-0.88%,174.54,168.70,174.54
-ORLY,-1.06%,92.19,90.88,92.83
-PANW,+2.10%,322.24,329.00,329.50
-PAYX,+0.19%,115.18,114.32,116.50
-PCAR,+0.16%,106.33,104.80,108.36
-PDD,+1.77%,77.53,78.73,78.93
-PEP,0.00%,145.44,145.00,145.88
-PLTR,-1.59%,167.99,165.30,165.87
-PYPL,-0.20%,59.28,59.15,59.25
-QCOM,-0.91%,172.47,170.02,172.00
-REGN,-0.57%,955.47,946.00,972.00
-RKLB,-6.55%,64.07,59.85,59.96
-ROP,+0.56%,477.87,400.00,500.00
-ROST,+0.14%,231.68,230.00,233.00
-SBUX,-0.04%,106.44,106.30,106.70
-SHOP,-1.00%,147.09,145.55,146.88
-SNDK,-7.70%,937.46,865.30,865.99
-SNPS,-3.17%,462.69,449.00,453.00
-SPCX,-2.06%,139.11,136.25,136.26
-STX,-4.80%,545.14,519.00,522.80
-TER,-8.02%,263.75,243.55,246.28
-TMUS,-0.01%,169.95,169.55,171.20
-TRI,+0.11%,109.25,98.00,109.90
-TSLA,-0.80%,390.22,387.10,387.16
-TTWO,+0.08%,227.82,227.50,228.40
-TXN,-1.00%,303.60,299.00,302.00
-VRTX,-0.30%,538.60,531.30,552.00
-WDAY,+3.20%,190.64,196.45,205.00
-WDC,-2.25%,295.65,289.25,291.59
-WMT,-0.13%,128.09,127.88,128.20
-XEL,+0.43%,81.50,80.25,83.00
+Ticker,Company,Sector,Index_Membership,In_SP100,In_Nasdaq100
+AAPL,Apple Inc.,Information Technology,Both,True,True
+ABBV,AbbVie,Health Care,S&P 100,True,False
+ABNB,Airbnb,Consumer Discretionary,Nasdaq-100,False,True
+ABT,Abbott Laboratories,Health Care,S&P 100,True,False
+ACN,Accenture,Information Technology,S&P 100,True,False
+ADBE,Adobe Inc.,Information Technology,Both,True,True
+ADI,Analog Devices,Technology,Nasdaq-100,False,True
+ADP,Automatic Data Processing,Industrials,Nasdaq-100,False,True
+ADSK,Autodesk,Technology,Nasdaq-100,False,True
+AEP,American Electric Power,Utilities,Nasdaq-100,False,True
+ALAB,Astera Labs,Technology,Nasdaq-100,False,True
+ALNY,Alnylam Pharmaceuticals,Health Care,Nasdaq-100,False,True
+AMAT,Applied Materials,Information Technology,Both,True,True
+AMD,Advanced Micro Devices,Information Technology,Both,True,True
+AMGN,Amgen,Health Care,Both,True,True
+AMT,American Tower,Real Estate,S&P 100,True,False
+AMZN,Amazon,Consumer Discretionary,Both,True,True
+ANET,Arista Networks,Information Technology,S&P 100,True,False
+APP,AppLovin,Technology,Nasdaq-100,False,True
+ARM,Arm Holdings,Technology,Nasdaq-100,False,True
+ASML,ASML Holding,Technology,Nasdaq-100,False,True
+AVGO,Broadcom,Information Technology,Both,True,True
+AXON,Axon Enterprise,Industrials,Nasdaq-100,False,True
+AXP,American Express,Financials,S&P 100,True,False
+BA,Boeing,Industrials,S&P 100,True,False
+BAC,Bank of America,Financials,S&P 100,True,False
+BKNG,Booking Holdings,Consumer Discretionary,Both,True,True
+BKR,Baker Hughes,Energy,Nasdaq-100,False,True
+BLK,BlackRock,Financials,S&P 100,True,False
+BMY,Bristol Myers Squibb,Health Care,S&P 100,True,False
+BNY,BNY Mellon,Financials,S&P 100,True,False
+BRK.B,Berkshire Hathaway (Class B),Financials,S&P 100,True,False
+C,Citigroup,Financials,S&P 100,True,False
+CAT,Caterpillar Inc.,Industrials,S&P 100,True,False
+CCEP,Coca-Cola Europacific Partners,Consumer Staples,Nasdaq-100,False,True
+CDNS,Cadence Design Systems,Technology,Nasdaq-100,False,True
+CEG,Constellation Energy,Utilities,Nasdaq-100,False,True
+CMCSA,Comcast,Communication Services,Both,True,True
+COF,Capital One,Financials,S&P 100,True,False
+COP,ConocoPhillips,Energy,S&P 100,True,False
+COST,Costco,Consumer Staples,Both,True,True
+CPRT,Copart,Consumer Discretionary,Nasdaq-100,False,True
+CRM,Salesforce,Information Technology,S&P 100,True,False
+CRWD,CrowdStrike,Technology,Nasdaq-100,False,True
+CRWV,CoreWeave,Technology,Nasdaq-100,False,True
+CSCO,Cisco,Information Technology,Both,True,True
+CSX,CSX Corporation,Industrials,Nasdaq-100,False,True
+CTAS,Cintas,Industrials,Nasdaq-100,False,True
+CVS,CVS Health,Health Care,S&P 100,True,False
+CVX,Chevron Corporation,Energy,S&P 100,True,False
+DASH,DoorDash,Technology,Nasdaq-100,False,True
+DDOG,Datadog,Technology,Nasdaq-100,False,True
+DE,Deere & Company,Industrials,S&P 100,True,False
+DELL,Dell Technologies,Information Technology,S&P 100,True,False
+DHR,Danaher Corporation,Health Care,S&P 100,True,False
+DIS,Walt Disney Company (The),Communication Services,S&P 100,True,False
+DUK,Duke Energy,Utilities,S&P 100,True,False
+DXCM,DexCom,Health Care,Nasdaq-100,False,True
+EMR,Emerson Electric,Industrials,S&P 100,True,False
+EXC,Exelon,Utilities,Nasdaq-100,False,True
+FANG,Diamondback Energy,Energy,Nasdaq-100,False,True
+FAST,Fastenal,Industrials,Nasdaq-100,False,True
+FDX,FedEx,Industrials,S&P 100,True,False
+FER,Ferrovial,Industrials,Nasdaq-100,False,True
+FTNT,Fortinet,Technology,Nasdaq-100,False,True
+GD,General Dynamics,Industrials,S&P 100,True,False
+GE,GE Aerospace,Industrials,S&P 100,True,False
+GEHC,GE HealthCare,Health Care,Nasdaq-100,False,True
+GEV,GE Vernova,Industrials,S&P 100,True,False
+GILD,Gilead Sciences,Health Care,Both,True,True
+GM,General Motors,Consumer Discretionary,S&P 100,True,False
+GOOG,Alphabet Inc. (Class C),Communication Services,Both,True,True
+GOOGL,Alphabet Inc. (Class A),Communication Services,Both,True,True
+GS,Goldman Sachs,Financials,S&P 100,True,False
+HD,Home Depot,Consumer Discretionary,S&P 100,True,False
+HON,Honeywell Technologies,Industrials,Nasdaq-100,False,True
+HONA,Honeywell Aerospace,Industrials,Nasdaq-100,False,True
+IBM,IBM,Information Technology,S&P 100,True,False
+IDXX,Idexx Laboratories,Health Care,Nasdaq-100,False,True
+INTC,Intel,Information Technology,Both,True,True
+INTU,Intuit,Information Technology,Both,True,True
+ISRG,Intuitive Surgical,Health Care,Both,True,True
+JNJ,Johnson & Johnson,Health Care,S&P 100,True,False
+JPM,JPMorgan Chase,Financials,S&P 100,True,False
+KDP,Keurig Dr Pepper,Consumer Staples,Nasdaq-100,False,True
+KLAC,KLA Corporation,Technology,Nasdaq-100,False,True
+KO,Coca-Cola Company (The),Consumer Staples,S&P 100,True,False
+LIN,Linde plc,Materials,Both,True,True
+LITE,Lumentum,Technology,Nasdaq-100,False,True
+LLY,Eli Lilly and Company,Health Care,S&P 100,True,False
+LMT,Lockheed Martin,Industrials,S&P 100,True,False
+LOW,Lowe's,Consumer Discretionary,S&P 100,True,False
+LRCX,Lam Research,Information Technology,Both,True,True
+MA,Mastercard,Financials,S&P 100,True,False
+MAR,Marriott International,Consumer Discretionary,Nasdaq-100,False,True
+MCD,McDonald's,Consumer Discretionary,S&P 100,True,False
+MCHP,Microchip Technology,Technology,Nasdaq-100,False,True
+MDLZ,Mondelēz International,Consumer Staples,Both,True,True
+MDT,Medtronic,Health Care,S&P 100,True,False
+MELI,Mercado Libre,Consumer Discretionary,Nasdaq-100,False,True
+META,Meta Platforms,Communication Services,Both,True,True
+MMM,3M,Industrials,S&P 100,True,False
+MNST,Monster Beverage,Consumer Staples,Nasdaq-100,False,True
+MO,Altria,Consumer Staples,S&P 100,True,False
+MPWR,Monolithic Power Systems,Technology,Nasdaq-100,False,True
+MRK,Merck & Co.,Health Care,S&P 100,True,False
+MRNA,Moderna,Health Care,Nasdaq-100,False,True
+MRVL,Marvell Technology,Technology,Nasdaq-100,False,True
+MS,Morgan Stanley,Financials,S&P 100,True,False
+MSFT,Microsoft,Information Technology,Both,True,True
+MSTR,Strategy,Technology,Nasdaq-100,False,True
+MU,Micron Technology,Information Technology,Both,True,True
+NBIS,Nebius Group,Technology,Nasdaq-100,False,True
+NEE,NextEra Energy,Utilities,S&P 100,True,False
+NFLX,"Netflix, Inc.",Communication Services,Both,True,True
+NOW,ServiceNow,Information Technology,S&P 100,True,False
+NVDA,Nvidia,Information Technology,Both,True,True
+NXPI,NXP Semiconductors,Technology,Nasdaq-100,False,True
+ODFL,Old Dominion Freight Line,Industrials,Nasdaq-100,False,True
+ORCL,Oracle Corporation,Information Technology,S&P 100,True,False
+ORLY,O'Reilly Automotive,Consumer Discretionary,Nasdaq-100,False,True
+PANW,Palo Alto Networks,Information Technology,Both,True,True
+PAYX,Paychex,Industrials,Nasdaq-100,False,True
+PCAR,PACCAR,Industrials,Nasdaq-100,False,True
+PDD,PDD Holdings,Consumer Discretionary,Nasdaq-100,False,True
+PEP,PepsiCo,Consumer Staples,Both,True,True
+PFE,Pfizer,Health Care,S&P 100,True,False
+PG,Procter & Gamble,Consumer Staples,S&P 100,True,False
+PLTR,Palantir Technologies,Information Technology,Both,True,True
+PM,Philip Morris International,Consumer Staples,S&P 100,True,False
+PYPL,PayPal,Financials,Nasdaq-100,False,True
+QCOM,Qualcomm,Information Technology,Both,True,True
+REGN,Regeneron Pharmaceuticals,Health Care,Nasdaq-100,False,True
+RKLB,Rocket Lab,Industrials,Nasdaq-100,False,True
+ROP,Roper Technologies,Technology,Nasdaq-100,False,True
+ROST,Ross Stores,Consumer Discretionary,Nasdaq-100,False,True
+RTX,RTX Corporation,Industrials,S&P 100,True,False
+SBUX,Starbucks,Consumer Discretionary,Both,True,True
+SCHW,Charles Schwab Corporation,Financials,S&P 100,True,False
+SHOP,Shopify,Technology,Nasdaq-100,False,True
+SNDK,Sandisk,Information Technology,Both,True,True
+SNPS,Synopsys,Technology,Nasdaq-100,False,True
+SO,Southern Company,Utilities,S&P 100,True,False
+SPCX,SpaceX,Industrials,Nasdaq-100,False,True
+STX,Seagate Technology,Technology,Nasdaq-100,False,True
+T,AT&T,Communication Services,S&P 100,True,False
+TER,Teradyne,Technology,Nasdaq-100,False,True
+TMO,Thermo Fisher Scientific,Health Care,S&P 100,True,False
+TMUS,T-Mobile US,Communication Services,Both,True,True
+TRI,Thomson Reuters,Technology,Nasdaq-100,False,True
+TSLA,"Tesla, Inc.",Consumer Discretionary,Both,True,True
+TTWO,Take-Two Interactive,Technology,Nasdaq-100,False,True
+TXN,Texas Instruments,Information Technology,Both,True,True
+UBER,Uber,Industrials,S&P 100,True,False
+UNH,UnitedHealth Group,Health Care,S&P 100,True,False
+UNP,Union Pacific Corporation,Industrials,S&P 100,True,False
+UPS,United Parcel Service,Industrials,S&P 100,True,False
+USB,U.S. Bancorp,Financials,S&P 100,True,False
+V,Visa Inc.,Financials,S&P 100,True,False
+VRTX,Vertex Pharmaceuticals,Health Care,Nasdaq-100,False,True
+VZ,Verizon,Communication Services,S&P 100,True,False
+WDAY,"Workday, Inc.",Technology,Nasdaq-100,False,True
+WDC,Western Digital,Technology,Nasdaq-100,False,True
+WFC,Wells Fargo,Financials,S&P 100,True,False
+WMT,Walmart,Consumer Staples,Both,True,True
+XEL,Xcel Energy,Utilities,Nasdaq-100,False,True
+XOM,ExxonMobil,Energy,S&P 100,True,False

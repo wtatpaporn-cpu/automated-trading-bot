@@ -45,13 +45,13 @@ if missing_keys:
 
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 3
-TARGET_ALLOCATION = 500.0
+TARGET_ALLOCATION = 750.0
 MAX_ALLOCATION_MULTIPLIER = 1.25  # Skip stocks > $625/share since brackets require integer qty
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 
 # Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.35 when ready to use margin)
-MAX_LEVERAGE = 1.00               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
+MAX_LEVERAGE = 1.25               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
 MIN_REGT_BP_PCT = 0.25            # Lower limit: keep >= 25% of equity as unused Reg-T buying power
 MIN_EQUITY_FOR_MARGIN = 5000.0    # Safety floor below which margin turns off
 
@@ -65,7 +65,7 @@ MAX_CANDIDATES_FOR_AI = 25        # Cap batch size so Gemini's holistic ranking 
 MIN_CONVICTION_SCORE = 8
 
 # Best free-tier reasoning model (default 'high' thinking, 1M context)
-GEMINI_MODEL = "gemini-4-hydrogen"
+GEMINI_MODEL = "gemini-3.8-flash"
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
 alpaca_client = TradingClient(ALPACA_API_KEY, ALPACA_SECRET_KEY, paper=ALPACA_PAPER)

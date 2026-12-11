@@ -4,11 +4,10 @@ import io
 import os
 import sys
 import time
-import urllib.request
 
 from alpaca.data.enums import DataFeed
 from alpaca.data.historical import StockHistoricalDataClient
-from alpaca.data.requests import StockLatestTradeRequest
+from alpaca.data.requests import StockLatestQuoteRequest, StockLatestTradeRequest
 from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import OrderClass, OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import (
@@ -46,7 +45,7 @@ if missing_keys:
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 3
 TARGET_ALLOCATION = 750.0
-MAX_ALLOCATION_MULTIPLIER = 1.25  # Skip stocks > $625/share since brackets require integer qty
+MAX_ALLOCATION_MULTIPLIER = 1.25  # Cap max single-position cost at 1.25x target ($937.50)
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 
@@ -64,7 +63,7 @@ SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negativ
 MAX_CANDIDATES_FOR_AI = 25        # Cap batch size so Gemini's holistic ranking stays sharp
 MIN_CONVICTION_SCORE = 8
 
-# Best free-tier reasoning model (default 'high' thinking, 1M context)
+# Best free-tier reasoning model (1M context; explicitly set HIGH thinking below)
 GEMINI_MODEL = "gemini-3.8-flash"
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
@@ -74,8 +73,7 @@ data_client = StockHistoricalDataClient(ALPACA_API_KEY, ALPACA_SECRET_KEY)
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SCREEN_LOG_FILENAME = os.path.join(SCRIPT_DIR, "screen_log.csv")
 TRADE_LOG_FILENAME = os.path.join(SCRIPT_DIR, "trade_log.csv")
-WATCHLIST_CACHE_FILE = os.path.join(SCRIPT_DIR, "watchlist_cache.csv")
-MANUAL_WATCHLIST_FILE = os.path.join(SCRIPT_DIR, "watchlist.csv")
+WATCHLIST_FILE = os.path.join(SCRIPT_DIR, "watchlist.csv")
 
 # Drop secondary share classes to avoid double-allocating to the same company
 DUAL_CLASS_DROP = {"GOOG", "FOX", "NWSA", "UA", "BRK.A"}
@@ -136,12 +134,27 @@ def to_alpaca_symbol(symbol: str) -> str:
 
 
 def log_csv(filepath: str, headers: list[str], row: list) -> None:
+    if os.path.isfile(filepath):
+        try:
+            with open(filepath, mode="r", newline="", encoding="utf-8") as f:
+                existing_header = next(csv.reader(f), None)
+            if existing_header is not None and len(existing_header) != len(headers):
+                base, ext = os.path.splitext(filepath)
+                backup_path = f"{base}.legacy_{datetime.now().strftime('%Y%m%d_%H%M%S')}{ext}"
+                os.replace(filepath, backup_path)
+                print(
+                    f"  [INFO] Archived mismatched CSV ({len(existing_header)} cols -> expected {len(headers)}) to {os.path.basename(backup_path)}"
+                )
+        except Exception as e:
+            print(f"  [WARN] Could not verify CSV header for {filepath}: {e}")
+
     exists = os.path.isfile(filepath)
+    clean_row = [str(val).replace("\r", " ").replace("\n", " ") for val in row]
     with open(filepath, mode="a", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
         if not exists:
             writer.writerow(headers)
-        writer.writerow(row)
+        writer.writerow(clean_row)
 
 
 def log_screen(
@@ -220,7 +233,16 @@ def get_stock_info(alpaca_symbol: str) -> tuple[yf.Ticker, dict]:
     yf_sym = to_yf_symbol(alpaca_symbol)
     if yf_sym not in _yf_info_cache:
         ticker_obj = yf.Ticker(yf_sym)
-        info = ticker_obj.info or {}
+        info: dict = {}
+        for attempt in range(2):
+            try:
+                info = ticker_obj.info or {}
+                if info:
+                    break
+            except Exception:
+                pass
+            if attempt == 0:
+                time.sleep(0.5)
         _yf_info_cache[yf_sym] = (ticker_obj, info)
     return _yf_info_cache[yf_sym]
 
@@ -259,7 +281,26 @@ def get_recent_headlines(stock: yf.Ticker, limit: int = 5) -> str:
     return "\n".join(lines) if lines else "No recent news available."
 
 
-def get_live_price(alpaca_symbol: str, fallback_price: float) -> float:
+def get_live_price(alpaca_symbol: str) -> float | None:
+    # Prefer live ask quote for market BUY orders; fall back to latest trade
+    for feed in (None, DataFeed.IEX):
+        try:
+            req = (
+                StockLatestQuoteRequest(symbol_or_symbols=alpaca_symbol)
+                if feed is None
+                else StockLatestQuoteRequest(symbol_or_symbols=alpaca_symbol, feed=feed)
+            )
+            quotes = data_client.get_stock_latest_quote(req)
+            quote = quotes.get(alpaca_symbol)
+            if quote is not None:
+                ask_price = getattr(quote, "ask_price", None)
+                if ask_price is None and isinstance(quote, dict):
+                    ask_price = quote.get("ap")
+                if ask_price and float(ask_price) > 0:
+                    return float(ask_price)
+        except Exception:
+            continue
+
     for feed in (None, DataFeed.IEX):
         try:
             req = (
@@ -277,22 +318,31 @@ def get_live_price(alpaca_symbol: str, fallback_price: float) -> float:
                     return float(price)
         except Exception:
             continue
-    return fallback_price
+
+    return None
 
 
-def get_margin_budget() -> float:
+def get_margin_budget(open_orders: list | None = None) -> float:
     account = alpaca_client.get_account()
-    open_orders = alpaca_client.get_orders(
-        filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
-    )
+    if open_orders is None:
+        open_orders = alpaca_client.get_orders(
+            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+        )
 
     pending_buy_reserve = 0.0
     for o in open_orders:
         if o.side == OrderSide.BUY:
             if o.notional:
                 pending_buy_reserve += float(o.notional)
-            elif o.qty and o.limit_price:
-                pending_buy_reserve += float(o.qty) * float(o.limit_price)
+            elif o.qty:
+                ref_price = o.limit_price or o.stop_price
+                if ref_price:
+                    pending_buy_reserve += float(o.qty) * float(ref_price)
+                else:
+                    sym = to_alpaca_symbol(o.symbol)
+                    live_px = get_live_price(sym)
+                    if live_px:
+                        pending_buy_reserve += float(o.qty) * live_px
 
     equity = float(account.equity)
     long_mv = float(account.long_market_value)
@@ -311,69 +361,52 @@ def get_margin_budget() -> float:
 
 
 # ==========================================
-# 3. LOAD WATCHLIST (WIKIPEDIA S&P 100 + NASDAQ-100)
+# 3. LOAD WATCHLIST (LOCAL CSV)
 # ==========================================
-def fetch_wikipedia_tickers(url: str) -> list[str]:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0 (compatible; AlpacaScreener/1.0)"},
-    )
-    with urllib.request.urlopen(req, timeout=15) as resp:
-        html = resp.read().decode("utf-8", errors="ignore")
-
-    tables = pd.read_html(io.StringIO(html))
-    for df in tables:
-        cols = [str(c).strip() for c in df.columns]
-        col_match = next((c for c in cols if c in ("Symbol", "Ticker")), None)
-        if col_match is not None and len(df) >= 50:
-            df.columns = cols
-            return [to_alpaca_symbol(str(s)) for s in df[col_match].dropna()]
-    raise ValueError(f"Could not locate ticker table on {url}")
-
-
 def load_watchlist() -> list[str]:
-    try:
-        sp100 = fetch_wikipedia_tickers("https://en.wikipedia.org/wiki/S%26P_100")
-        ndx100 = fetch_wikipedia_tickers("https://en.wikipedia.org/wiki/Nasdaq-100")
+    if os.path.isfile(WATCHLIST_FILE):
+        try:
+            with open(WATCHLIST_FILE, "r", encoding="utf-8", errors="ignore") as f:
+                lines = f.readlines()
 
-        seen: set[str] = set()
-        merged: list[str] = []
-        for sym in sp100 + ndx100:
-            if sym and sym not in DUAL_CLASS_DROP and len(sym) <= 6 and sym not in seen:
-                seen.add(sym)
-                merged.append(sym)
+            header_idx = None
+            ticker_col = None
+            for i, line in enumerate(lines):
+                cols = [col.strip().strip('"') for col in line.split(",")]
+                col_match = next((c for c in cols if c in ("Ticker", "Symbol")), None)
+                if col_match is not None:
+                    header_idx = i
+                    ticker_col = col_match
+                    break
 
-        if merged:
-            pd.DataFrame({"Symbol": merged}).to_csv(WATCHLIST_CACHE_FILE, index=False)
-            print(f"Watchlist (Wikipedia S&P 100 + Nasdaq-100): {len(merged)} unique tickers loaded.")
-            return merged
-    except Exception as e:
-        print(f"Wikipedia watchlist fetch failed ({e}); checking local CSV fallback.")
+            if header_idx is None or ticker_col is None:
+                raise ValueError("No 'Ticker' or 'Symbol' column found in watchlist.csv")
 
-    for fallback_path in (WATCHLIST_CACHE_FILE, MANUAL_WATCHLIST_FILE):
-        if os.path.isfile(fallback_path):
-            try:
-                with open(fallback_path, "r", encoding="utf-8", errors="ignore") as f:
-                    lines = f.readlines()
-                header_idx = next(
-                    i
-                    for i, line in enumerate(lines)
-                    if "Symbol" in [col.strip().strip('"') for col in line.split(",")]
-                )
-                df = pd.read_csv(io.StringIO("".join(lines[header_idx:])), on_bad_lines="skip")
-                df.columns = df.columns.str.strip()
-                seen = set()
-                tickers = []
-                for raw in df["Symbol"].dropna():
-                    sym = to_alpaca_symbol(str(raw))
-                    if sym and sym != "SYMBOL" and sym not in DUAL_CLASS_DROP and len(sym) <= 6 and sym not in seen:
-                        seen.add(sym)
-                        tickers.append(sym)
-                if tickers:
-                    print(f"Watchlist (fallback {os.path.basename(fallback_path)}): {len(tickers)} tickers loaded.")
-                    return tickers
-            except Exception as e:
-                print(f"Fallback CSV load failed ({fallback_path}: {e}).")
+            df = pd.read_csv(io.StringIO("".join(lines[header_idx:])), on_bad_lines="skip")
+            df.columns = df.columns.str.strip()
+
+            seen: set[str] = set()
+            tickers: list[str] = []
+            for raw in df[ticker_col].dropna():
+                sym = to_alpaca_symbol(str(raw))
+                if (
+                    sym
+                    and sym not in ("TICKER", "SYMBOL")
+                    and sym not in DUAL_CLASS_DROP
+                    and len(sym) <= 6
+                    and sym not in seen
+                ):
+                    seen.add(sym)
+                    tickers.append(sym)
+
+            if tickers:
+                print(f"Watchlist ({os.path.basename(WATCHLIST_FILE)}): {len(tickers)} unique tickers loaded.")
+                return tickers
+            raise ValueError("watchlist.csv contained 0 valid tickers")
+        except Exception as e:
+            print(f"[WARN] Failed to load {WATCHLIST_FILE} ({e}).")
+    else:
+        print(f"[WARN] {WATCHLIST_FILE} not found.")
 
     print("Using hardcoded default fallback watchlist.")
     return ["AAPL", "MSFT", "NVDA", "AVGO", "PLTR"]
@@ -383,16 +416,156 @@ current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 today_str = current_time[:10]
 
 watchlist = load_watchlist()
-print("Downloading 6-month price history for watchlist...")
-prefetch_history(watchlist, period="6mo")
 
 
 # ==========================================
-# 4. QUANTITATIVE & TECHNICAL PRE-SCREEN
+# 4. PORTFOLIO AUDIT & REBALANCING (MARKET HOURS ONLY)
+# ==========================================
+clock = alpaca_client.get_clock()
+positions = alpaca_client.get_all_positions()
+open_orders = alpaca_client.get_orders(
+    filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+)
+
+held_symbols = {to_alpaca_symbol(p.symbol) for p in positions}
+open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+sold_today_symbols: set[str] = set()
+
+print("Downloading 6-month price history for watchlist and held positions...")
+prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period="6mo")
+
+industry_counts: dict[str, int] = {}
+audit_records: list[dict] = []
+
+for p in positions:
+    sym = to_alpaca_symbol(p.symbol)
+    try:
+        _, info = get_stock_info(sym)
+        df_p = get_stock_history(sym, period="6mo")
+
+        ind = info.get("industry") or "Unknown"
+        rev = safe_float(info, "revenueGrowth")
+
+        if not df_p.empty and len(df_p) >= 50:
+            uptrend = float(df_p["Close"].iloc[-1]) > float(df_p["Close"].rolling(50).mean().iloc[-1])
+        else:
+            print(f"  [WARN] Insufficient history (<50 bars) for held position {sym}; skipping trend sell check.")
+            uptrend = True
+
+        rev_ok = True if rev is None else (rev >= SELL_MIN_REV_GROWTH)
+        if rev is None:
+            print(f"  [WARN] Missing revenueGrowth for held position {sym}; skipping growth sell check.")
+
+        audit_records.append(
+            {
+                "symbol": sym,
+                "industry": ind,
+                "rev": rev,
+                "rev_ok": rev_ok,
+                "uptrend": uptrend,
+            }
+        )
+        industry_counts[ind] = industry_counts.get(ind, 0) + 1
+    except Exception as e:
+        print(f"  [ERROR] Gathering audit data for {sym}: {e}")
+        industry_counts["Unknown"] = industry_counts.get("Unknown", 0) + 1
+
+
+def close_held_position(sym: str, ind: str, reason: str) -> None:
+    print(f"  [SELL] {sym} ({reason})")
+    current_open = alpaca_client.get_orders(
+        filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+    )
+    for order in current_open:
+        if to_alpaca_symbol(order.symbol) == sym:
+            try:
+                alpaca_client.cancel_order_by_id(order.id)
+            except Exception as cancel_err:
+                print(f"  [WARN] Cancel order {order.id} for {sym}: {cancel_err}")
+
+    cleared = False
+    for _ in range(12):
+        check_open = alpaca_client.get_orders(
+            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+        )
+        if not any(to_alpaca_symbol(o.symbol) == sym for o in check_open):
+            cleared = True
+            break
+        time.sleep(0.5)
+
+    if not cleared:
+        raise RuntimeError(f"Open orders for {sym} did not cancel in time; skipping close_position.")
+
+    alpaca_client.close_position(sym)
+    log_trade(current_time, sym, "SELL", "ALL", "MKT", "N/A", reason)
+    held_symbols.discard(sym)
+    sold_today_symbols.add(sym)
+    if ind in industry_counts:
+        industry_counts[ind] = max(0, industry_counts[ind] - 1)
+
+
+sold_any = False
+if not clock.is_open:
+    print(f"Market is currently closed (next open: {clock.next_open}). Skipping portfolio sells/rebalancing.")
+else:
+    remaining_records = []
+    for rec in audit_records:
+        if not (rec["rev_ok"] and rec["uptrend"]):
+            try:
+                reason = "Revenue growth audit fail" if not rec["rev_ok"] else "Below 50-day SMA trend fail"
+                close_held_position(rec["symbol"], rec["industry"], reason)
+                sold_any = True
+            except Exception as e:
+                print(f"  [ERROR] Selling {rec['symbol']}: {e}")
+                log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
+        else:
+            remaining_records.append(rec)
+
+    by_industry: dict[str, list[dict]] = {}
+    for rec in remaining_records:
+        if rec["industry"] != "Unknown":
+            by_industry.setdefault(rec["industry"], []).append(rec)
+
+    for ind, recs in by_industry.items():
+        if len(recs) > MAX_STOCKS_PER_INDUSTRY:
+            recs_sorted = sorted(
+                recs,
+                key=lambda r: r["rev"] if r["rev"] is not None else float("inf"),
+            )
+            excess_count = len(recs_sorted) - MAX_STOCKS_PER_INDUSTRY
+            for rec in recs_sorted[:excess_count]:
+                try:
+                    close_held_position(rec["symbol"], ind, f"Industry cap exceeded ({ind})")
+                    sold_any = True
+                except Exception as e:
+                    print(f"  [ERROR] Trimming {rec['symbol']}: {e}")
+                    log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
+
+if sold_any:
+    # Wait briefly for market close orders to fill so equity/buying power reflect freed capital
+    for _ in range(10):
+        time.sleep(1.0)
+        open_orders = alpaca_client.get_orders(
+            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+        )
+        if not any(o.side == OrderSide.SELL and to_alpaca_symbol(o.symbol) in sold_today_symbols for o in open_orders):
+            break
+    open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+
+available_budget = get_margin_budget(open_orders=open_orders)
+print(f"Post-audit status: {len(held_symbols)} held positions | Available budget: ${available_budget:.2f}")
+
+
+# ==========================================
+# 5. QUANTITATIVE & TECHNICAL PRE-SCREEN
 # ==========================================
 pre_screened: list[dict] = []
+now_ts = time.time()
 
 for symbol in watchlist:
+    if symbol in held_symbols or symbol in open_order_symbols or symbol in sold_today_symbols:
+        continue
+
     try:
         df_hist = get_stock_history(symbol, period="6mo")
         if df_hist.empty or len(df_hist) < 50:
@@ -406,15 +579,21 @@ for symbol in watchlist:
             log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Below 50-Day SMA")
             continue
 
-        # Compute momentum/overextension metrics from already-downloaded history
+        # Momentum / overextension metrics (Wilder 14-day RSI)
         ret_20d = (price / float(df_hist["Close"].iloc[-21]) - 1.0) * 100
         pct_above_sma50 = (price / sma50 - 1.0) * 100
 
         delta = df_hist["Close"].diff()
-        gain = delta.clip(lower=0).rolling(14).mean()
-        loss = (-delta.clip(upper=0)).rolling(14).mean()
-        rs = gain / loss.replace(0, float("nan"))
-        rsi_14 = float(100 - (100 / (1 + rs.iloc[-1]))) if pd.notna(rs.iloc[-1]) else 50.0
+        avg_gain = delta.clip(lower=0).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
+        avg_loss = (-delta.clip(upper=0)).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
+        last_gain, last_loss = avg_gain.iloc[-1], avg_loss.iloc[-1]
+        if pd.isna(last_gain) or pd.isna(last_loss):
+            rsi_14 = 50.0
+        elif last_loss == 0:
+            rsi_14 = 100.0 if last_gain > 0 else 50.0
+        else:
+            rs = last_gain / last_loss
+            rsi_14 = float(100 - (100 / (1 + rs)))
 
         stock, info = get_stock_info(symbol)
 
@@ -459,7 +638,7 @@ for symbol in watchlist:
             )
             continue
 
-        # Extra balance sheet, cash flow, consensus, and earnings event data
+        # Balance sheet, cash flow, consensus, and upcoming earnings data
         debt_to_equity = safe_float(info, "debtToEquity")
         fcf = safe_float(info, "freeCashflow")
         total_rev = safe_float(info, "totalRevenue")
@@ -468,7 +647,7 @@ for symbol in watchlist:
         analyst_upside = ((target_price / price - 1.0) * 100) if target_price else None
 
         earn_ts = info.get("earningsTimestampStart") or info.get("earningsTimestamp")
-        if isinstance(earn_ts, (int, float)) and earn_ts > 0:
+        if isinstance(earn_ts, (int, float)) and earn_ts >= now_ts:
             earnings_str = datetime.fromtimestamp(earn_ts).strftime("%Y-%m-%d")
         else:
             earnings_str = "Unknown"
@@ -518,129 +697,6 @@ else:
 
 
 # ==========================================
-# 5. PORTFOLIO AUDIT & REBALANCING (MARKET HOURS ONLY)
-# ==========================================
-clock = alpaca_client.get_clock()
-positions = alpaca_client.get_all_positions()
-open_orders = alpaca_client.get_orders(
-    filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
-)
-
-held_symbols = {to_alpaca_symbol(p.symbol) for p in positions}
-open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
-
-prefetch_history(list(held_symbols), period="6mo")
-
-industry_counts: dict[str, int] = {}
-audit_records: list[dict] = []
-
-for p in positions:
-    sym = to_alpaca_symbol(p.symbol)
-    try:
-        _, info = get_stock_info(sym)
-        df_p = get_stock_history(sym, period="6mo")
-
-        ind = info.get("industry") or "Unknown"
-        rev = safe_float(info, "revenueGrowth")
-
-        if not df_p.empty and len(df_p) >= 50:
-            uptrend = float(df_p["Close"].iloc[-1]) > float(df_p["Close"].rolling(50).mean().iloc[-1])
-        else:
-            print(f"  [WARN] Insufficient history (<50 bars) for held position {sym}; skipping trend sell check.")
-            uptrend = True
-
-        rev_ok = True if rev is None else (rev >= SELL_MIN_REV_GROWTH)
-        if rev is None:
-            print(f"  [WARN] Missing revenueGrowth for held position {sym}; skipping growth sell check.")
-
-        audit_records.append(
-            {
-                "symbol": sym,
-                "industry": ind,
-                "rev": rev,
-                "rev_ok": rev_ok,
-                "uptrend": uptrend,
-            }
-        )
-        industry_counts[ind] = industry_counts.get(ind, 0) + 1
-    except Exception as e:
-        print(f"  [ERROR] Gathering audit data for {sym}: {e}")
-        industry_counts["Unknown"] = industry_counts.get("Unknown", 0) + 1
-
-
-def close_held_position(sym: str, ind: str, reason: str) -> None:
-    print(f"  [SELL] {sym} ({reason})")
-    for order in open_orders:
-        if to_alpaca_symbol(order.symbol) == sym:
-            try:
-                alpaca_client.cancel_order_by_id(order.id)
-            except Exception as cancel_err:
-                print(f"  [WARN] Cancel order {order.id} for {sym}: {cancel_err}")
-
-    for _ in range(10):
-        current_open = alpaca_client.get_orders(
-            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
-        )
-        if not any(to_alpaca_symbol(o.symbol) == sym for o in current_open):
-            break
-        time.sleep(0.5)
-
-    alpaca_client.close_position(sym)
-    log_trade(current_time, sym, "SELL", "ALL", "MKT", "N/A", reason)
-    held_symbols.discard(sym)
-    if ind in industry_counts:
-        industry_counts[ind] = max(0, industry_counts[ind] - 1)
-
-
-sold_any = False
-if not clock.is_open:
-    print(f"Market is currently closed (next open: {clock.next_open}). Skipping portfolio sells/rebalancing.")
-else:
-    remaining_records = []
-    for rec in audit_records:
-        if not (rec["rev_ok"] and rec["uptrend"]):
-            try:
-                reason = "Revenue growth audit fail" if not rec["rev_ok"] else "Below 50-day SMA trend fail"
-                close_held_position(rec["symbol"], rec["industry"], reason)
-                sold_any = True
-            except Exception as e:
-                print(f"  [ERROR] Selling {rec['symbol']}: {e}")
-                log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
-        else:
-            remaining_records.append(rec)
-
-    by_industry: dict[str, list[dict]] = {}
-    for rec in remaining_records:
-        if rec["industry"] != "Unknown":
-            by_industry.setdefault(rec["industry"], []).append(rec)
-
-    for ind, recs in by_industry.items():
-        if len(recs) > MAX_STOCKS_PER_INDUSTRY:
-            recs_sorted = sorted(
-                recs,
-                key=lambda r: r["rev"] if r["rev"] is not None else float("inf"),
-            )
-            excess_count = len(recs_sorted) - MAX_STOCKS_PER_INDUSTRY
-            for rec in recs_sorted[:excess_count]:
-                try:
-                    close_held_position(rec["symbol"], ind, f"Industry cap exceeded ({ind})")
-                    sold_any = True
-                except Exception as e:
-                    print(f"  [ERROR] Trimming {rec['symbol']}: {e}")
-                    log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
-
-if sold_any:
-    time.sleep(2.5)
-    open_orders = alpaca_client.get_orders(
-        filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
-    )
-    open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
-
-available_budget = get_margin_budget()
-print(f"Post-audit status: {len(held_symbols)} held positions | Available budget: ${available_budget:.2f}")
-
-
-# ==========================================
 # 6. HOLISTIC AI EVALUATION (SINGLE BATCH CALL)
 # ==========================================
 qualified_candidates: list[dict] = []
@@ -671,7 +727,7 @@ else:
 - Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
 - Technicals: 20d Return: {c['ret_20d']:+.1f}% | Above 50-SMA: {c['pct_above_sma50']:+.1f}% | 14d RSI: {c['rsi_14']:.1f}
 - Valuation & Quality: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | ROE: {c['roe'] * 100:.1f}% | Rev Growth: {c['rev'] * 100:.1f}%
-- Margins & Balance Sheet: Profit Margin: {c['pm'] * 100:.1f}% | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'])} | Analyst Target Upside: {fmt_metric(c['analyst_upside'], '%')}
+- Margins & Balance Sheet: Profit Margin: {c['pm'] * 100:.1f}% | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')} | Analyst Target Upside: {fmt_metric(c['analyst_upside'], '%')}
 - Business Overview: {c['summary']}
 - Recent Headlines:
 {c['news']}"""
@@ -705,6 +761,7 @@ Candidates:
                     system_instruction=SYSTEM_INSTRUCTION,
                     response_mime_type="application/json",
                     response_schema=PortfolioJudgment,
+                    thinking_config=types.ThinkingConfig(thinking_level="HIGH"),
                 ),
             )
             if not resp.text and not resp.parsed:
@@ -769,6 +826,10 @@ Candidates:
                     notes,
                 )
 
+        missing_from_ai = set(candidates_by_sym) - seen_evals
+        if missing_from_ai:
+            print(f"  [WARN] Gemini omitted {len(missing_from_ai)} candidate(s): {', '.join(sorted(missing_from_ai))}")
+
 qualified_candidates.sort(key=lambda item: item["score"], reverse=True)
 print(f"Screening complete: {len(qualified_candidates)} approved (ranked by conviction).")
 
@@ -795,8 +856,8 @@ else:
         ind = candidate["industry"]
         score = candidate["score"]
 
-        if sym in held_symbols or sym in open_order_symbols:
-            print(f"  [SKIP] {sym}: Already held or has an open order.")
+        if sym in held_symbols or sym in open_order_symbols or sym in sold_today_symbols:
+            print(f"  [SKIP] {sym}: Already held, has an open order, or sold today.")
             continue
 
         if ind != "Unknown" and industry_counts.get(ind, 0) >= MAX_STOCKS_PER_INDUSTRY:
@@ -810,8 +871,9 @@ else:
             break
 
         try:
-            price = get_live_price(sym, fallback_price=candidate["price"])
-            if price <= 0:
+            price = get_live_price(sym)
+            if price is None or price <= 0:
+                print(f"  [SKIP] {sym}: Could not retrieve live Alpaca quote/trade.")
                 continue
 
             if price > max_allowed_cost:
@@ -821,7 +883,15 @@ else:
                 continue
 
             qty = max(1, int(round(TARGET_ALLOCATION / price)))
+            if price * qty > max_allowed_cost:
+                qty = max(1, int(TARGET_ALLOCATION // price))
             estimated_cost = price * qty
+
+            if estimated_cost > max_allowed_cost:
+                print(
+                    f"  [SKIP] {sym}: Position cost (${estimated_cost:.2f}) exceeds max per-position cap (${max_allowed_cost:.2f})."
+                )
+                continue
 
             if estimated_cost > available_budget:
                 print(

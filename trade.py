@@ -50,9 +50,9 @@ TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 
 # Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.35 when ready to use margin)
-MAX_LEVERAGE = 1.25               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
+MAX_LEVERAGE = 1.5               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
 MIN_REGT_BP_PCT = 0.25            # Lower limit: keep >= 25% of equity as unused Reg-T buying power
-MIN_EQUITY_FOR_MARGIN = 25000.0    # Safety floor below which margin turns off
+MIN_EQUITY_FOR_MARGIN = 2500.0    # Safety floor below which margin turns off
 
 # Screening & AI Controls
 BUY_MAX_FORWARD_PE = 90.0

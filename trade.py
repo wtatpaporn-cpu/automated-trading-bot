@@ -60,7 +60,7 @@ BUY_MIN_ROE = 0.08
 BUY_MIN_REV_GROWTH = 0.04         # 4% floor lets mature compounders (AAPL, MSFT, COST) pass
 BUY_MAX_DIST_HIGH = 0.50
 SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
-MAX_CANDIDATES_FOR_AI = 25        # Cap batch size so Gemini's holistic ranking stays sharp
+MAX_CANDIDATES_FOR_AI = 35        # Cap batch size so Gemini's holistic ranking stays sharp
 MIN_CONVICTION_SCORE = 8
 
 # Best free-tier reasoning model (1M context; explicitly set HIGH thinking below)
@@ -657,6 +657,14 @@ for symbol in watchlist:
         summary = (info.get("longBusinessSummary") or "No summary available.")[:600]
         news_block = get_recent_headlines(stock, limit=4)
 
+        quant_rank = (
+            rev
+            + min(roe, 0.35)
+            + (max(min(fcf_margin, 40.0), -20.0) / 100.0 if fcf_margin is not None else 0.0)
+            - (min(max(debt_to_equity, 0.0), 300.0) / 1000.0 if debt_to_equity is not None else 0.0)
+            - (0.10 if pe > 40 else 0.0)
+        )
+
         pre_screened.append(
             {
                 "symbol": symbol,
@@ -677,7 +685,7 @@ for symbol in watchlist:
                 "ret_20d": ret_20d,
                 "pct_above_sma50": pct_above_sma50,
                 "rsi_14": rsi_14,
-                "quant_rank": rev + roe + (0.05 if (fcf_margin and fcf_margin > 10) else 0.0),
+                "quant_rank": quant_rank,
                 "summary": summary,
                 "news": news_block,
             }

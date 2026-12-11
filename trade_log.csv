@@ -1,0 +1,5 @@
+Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
+2026-12-11 20:35:33,AVGO,BUY,2,347.78,9/10,"GTC Bracket submitted. TP: 434.72, SL: 295.61"
+2026-12-11 20:35:33,ANET,BUY,4,198.52,8/10,"GTC Bracket submitted. TP: 248.15, SL: 168.74"
+2026-12-11 20:35:33,V,BUY,2,429.44,8/10,"GTC Bracket submitted. TP: 536.8, SL: 365.02"
+2026-12-11 20:35:33,NXPI,BUY,3,267.74,8/10,"GTC Bracket submitted. TP: 334.68, SL: 227.58"

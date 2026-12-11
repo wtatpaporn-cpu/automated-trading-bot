@@ -1391,7 +1391,3 @@ Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
 2026-12-10 16:09:40,WMT,38.47,20.6%,REJECTED,Failed Pre-Screen
 2026-12-10 16:09:40,XEL,17.32,11.4%,REJECTED,Failed Pre-Screen
 2026-12-10 16:09:40,AMZN,N/A,N/A,SELL,Rebalance / Audit fail
-
-2026-12-11 19:53:38,AVGO,BUY,2,349.69,9/10,"GTC Bracket submitted. TP: 437.11, SL: 297.23"
-2026-12-11 19:53:38,ROP,BUY,2,468.81,8/10,"GTC Bracket submitted. TP: 586.01, SL: 398.49"
-2026-12-11 19:53:38,CPRT,BUY,23,32.35,8/10,"GTC Bracket submitted. TP: 40.44, SL: 27.5"

@@ -4,6 +4,7 @@ import io
 import os
 import sys
 import time
+import urllib.request
 
 from alpaca.data.enums import DataFeed
 from alpaca.data.historical import StockHistoricalDataClient
@@ -42,21 +43,29 @@ missing_keys = [
 if missing_keys:
     sys.exit(f"Missing required environment variables: {', '.join(missing_keys)}")
 
+# Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 3
-TARGET_ALLOCATION = 1000.0
-MAX_ALLOCATION_MULTIPLIER = 1.25  # Skip stocks > $1250/share since brackets require integer qty
+TARGET_ALLOCATION = 500.0
+MAX_ALLOCATION_MULTIPLIER = 1.25  # Skip stocks > $625/share since brackets require integer qty
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 
+# Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.35 when ready to use margin)
+MAX_LEVERAGE = 1.00               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
+MIN_REGT_BP_PCT = 0.25            # Lower limit: keep >= 25% of equity as unused Reg-T buying power
+MIN_EQUITY_FOR_MARGIN = 5000.0    # Safety floor below which margin turns off
+
+# Screening & AI Controls
 BUY_MAX_FORWARD_PE = 90.0
 BUY_MIN_ROE = 0.08
-BUY_MIN_REV_GROWTH = 0.12
+BUY_MIN_REV_GROWTH = 0.04         # 4% floor lets mature compounders (AAPL, MSFT, COST) pass
 BUY_MAX_DIST_HIGH = 0.50
-SELL_MIN_REV_GROWTH = 0.05
+SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
+MAX_CANDIDATES_FOR_AI = 25        # Cap batch size so Gemini's holistic ranking stays sharp
 MIN_CONVICTION_SCORE = 8
 
-# Now that Gemini is called once holistically, you can also upgrade to "gemini-3.6-flash" if desired
-GEMINI_MODEL = "gemini-3.8-flash"
+# Best free-tier reasoning model (default 'high' thinking, 1M context)
+GEMINI_MODEL = "gemini-4-hydrogen"
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
 alpaca_client = TradingClient(ALPACA_API_KEY, ALPACA_SECRET_KEY, paper=ALPACA_PAPER)
@@ -65,7 +74,11 @@ data_client = StockHistoricalDataClient(ALPACA_API_KEY, ALPACA_SECRET_KEY)
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 SCREEN_LOG_FILENAME = os.path.join(SCRIPT_DIR, "screen_log.csv")
 TRADE_LOG_FILENAME = os.path.join(SCRIPT_DIR, "trade_log.csv")
-WATCHLIST_FILENAME = os.path.join(SCRIPT_DIR, "watchlist.csv")
+WATCHLIST_CACHE_FILE = os.path.join(SCRIPT_DIR, "watchlist_cache.csv")
+MANUAL_WATCHLIST_FILE = os.path.join(SCRIPT_DIR, "watchlist.csv")
+
+# Drop secondary share classes to avoid double-allocating to the same company
+DUAL_CLASS_DROP = {"GOOG", "FOX", "NWSA", "UA", "BRK.A"}
 
 
 # ==========================================
@@ -76,19 +89,19 @@ class CandidateEvaluation(BaseModel):
     conviction_score: int = Field(
         ge=1,
         le=10,
-        description="1 to 10 score based on moat, growth durability, news catalysts, valuation, and portfolio fit",
+        description="1 to 10 score based on moat, FCF/balance sheet, growth durability, news catalysts, valuation, and technical extension",
     )
     pass_stock: bool = Field(
-        description="True only if conviction_score >= threshold, no unresolved news red flags exist, and it fits the portfolio"
+        description="True only if conviction_score >= threshold, no unresolved news/earnings red flags exist, and it fits the portfolio"
     )
     news_impact: str = Field(
-        description="1 sentence on whether recent headlines show a catalyst, red flag, or routine noise"
+        description="1 sentence on whether recent headlines or upcoming earnings show a catalyst, red flag, or routine noise"
     )
     bull_case: str = Field(
-        description="1 sentence on specific competitive advantage or growth driver"
+        description="1 sentence on specific competitive advantage, FCF quality, or growth driver"
     )
     bear_case: str = Field(
-        description="1 sentence on main valuation, competitive, or execution risk"
+        description="1 sentence on main valuation, balance sheet, overextension, or execution risk"
     )
 
 
@@ -106,6 +119,12 @@ def safe_float(data: dict, key: str, default: float | None = None) -> float | No
     if isinstance(val, (int, float)) and pd.notna(val):
         return float(val)
     return default
+
+
+def fmt_metric(val: float | None, suffix: str = "", decimals: int = 1) -> str:
+    if val is None or pd.isna(val):
+        return "N/A"
+    return f"{val:.{decimals}f}{suffix}"
 
 
 def to_yf_symbol(symbol: str) -> str:
@@ -157,7 +176,6 @@ def log_trade(
     )
 
 
-# Per-run caches to avoid redundant Yahoo Finance requests
 _yf_info_cache: dict[str, tuple[yf.Ticker, dict]] = {}
 _yf_hist_cache: dict[str, pd.DataFrame] = {}
 
@@ -262,7 +280,7 @@ def get_live_price(alpaca_symbol: str, fallback_price: float) -> float:
     return fallback_price
 
 
-def get_available_cash() -> float:
+def get_margin_budget() -> float:
     account = alpaca_client.get_account()
     open_orders = alpaca_client.get_orders(
         filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
@@ -276,45 +294,95 @@ def get_available_cash() -> float:
             elif o.qty and o.limit_price:
                 pending_buy_reserve += float(o.qty) * float(o.limit_price)
 
-    raw_cash = float(account.cash)
-    buying_power = float(account.buying_power)
-    return max(0.0, min(raw_cash - pending_buy_reserve, buying_power))
+    equity = float(account.equity)
+    long_mv = float(account.long_market_value)
+    regt_bp = float(account.regt_buying_power)
+    cash = float(account.cash)
+
+    if MAX_LEVERAGE <= 1.0 or equity < MIN_EQUITY_FOR_MARGIN:
+        return max(0.0, cash - pending_buy_reserve)
+
+    max_exposure = equity * MAX_LEVERAGE
+    leverage_room = max_exposure - long_mv - pending_buy_reserve
+    bp_floor = equity * MIN_REGT_BP_PCT
+    usable_regt_bp = regt_bp - bp_floor - pending_buy_reserve
+
+    return max(0.0, min(leverage_room, usable_regt_bp))
 
 
 # ==========================================
-# 3. LOAD WATCHLIST & PREFETCH HISTORY
+# 3. LOAD WATCHLIST (WIKIPEDIA S&P 100 + NASDAQ-100)
 # ==========================================
-def load_watchlist(filepath: str) -> list[str]:
+def fetch_wikipedia_tickers(url: str) -> list[str]:
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; AlpacaScreener/1.0)"},
+    )
+    with urllib.request.urlopen(req, timeout=15) as resp:
+        html = resp.read().decode("utf-8", errors="ignore")
+
+    tables = pd.read_html(io.StringIO(html))
+    for df in tables:
+        cols = [str(c).strip() for c in df.columns]
+        col_match = next((c for c in cols if c in ("Symbol", "Ticker")), None)
+        if col_match is not None and len(df) >= 50:
+            df.columns = cols
+            return [to_alpaca_symbol(str(s)) for s in df[col_match].dropna()]
+    raise ValueError(f"Could not locate ticker table on {url}")
+
+
+def load_watchlist() -> list[str]:
     try:
-        with open(filepath, "r", encoding="utf-8", errors="ignore") as f:
-            lines = f.readlines()
-        header_idx = next(
-            i
-            for i, line in enumerate(lines)
-            if "Symbol" in [col.strip().strip('"') for col in line.split(",")]
-        )
-        csv_buffer = io.StringIO("".join(lines[header_idx:]))
-        df = pd.read_csv(csv_buffer, on_bad_lines="skip")
-        df.columns = df.columns.str.strip()
+        sp100 = fetch_wikipedia_tickers("https://en.wikipedia.org/wiki/S%26P_100")
+        ndx100 = fetch_wikipedia_tickers("https://en.wikipedia.org/wiki/Nasdaq-100")
 
-        seen = set()
-        tickers = []
-        for raw in df["Symbol"].dropna():
-            sym = to_alpaca_symbol(str(raw))
-            if sym and sym != "SYMBOL" and len(sym) <= 6 and sym not in seen:
+        seen: set[str] = set()
+        merged: list[str] = []
+        for sym in sp100 + ndx100:
+            if sym and sym not in DUAL_CLASS_DROP and len(sym) <= 6 and sym not in seen:
                 seen.add(sym)
-                tickers.append(sym)
-        print(f"Watchlist: {len(tickers)} unique tickers loaded.")
-        return tickers
+                merged.append(sym)
+
+        if merged:
+            pd.DataFrame({"Symbol": merged}).to_csv(WATCHLIST_CACHE_FILE, index=False)
+            print(f"Watchlist (Wikipedia S&P 100 + Nasdaq-100): {len(merged)} unique tickers loaded.")
+            return merged
     except Exception as e:
-        print(f"Watchlist load failed ({e}); using default fallback list.")
-        return ["AAPL", "MSFT", "NVDA", "AVGO", "PLTR"]
+        print(f"Wikipedia watchlist fetch failed ({e}); checking local CSV fallback.")
+
+    for fallback_path in (WATCHLIST_CACHE_FILE, MANUAL_WATCHLIST_FILE):
+        if os.path.isfile(fallback_path):
+            try:
+                with open(fallback_path, "r", encoding="utf-8", errors="ignore") as f:
+                    lines = f.readlines()
+                header_idx = next(
+                    i
+                    for i, line in enumerate(lines)
+                    if "Symbol" in [col.strip().strip('"') for col in line.split(",")]
+                )
+                df = pd.read_csv(io.StringIO("".join(lines[header_idx:])), on_bad_lines="skip")
+                df.columns = df.columns.str.strip()
+                seen = set()
+                tickers = []
+                for raw in df["Symbol"].dropna():
+                    sym = to_alpaca_symbol(str(raw))
+                    if sym and sym != "SYMBOL" and sym not in DUAL_CLASS_DROP and len(sym) <= 6 and sym not in seen:
+                        seen.add(sym)
+                        tickers.append(sym)
+                if tickers:
+                    print(f"Watchlist (fallback {os.path.basename(fallback_path)}): {len(tickers)} tickers loaded.")
+                    return tickers
+            except Exception as e:
+                print(f"Fallback CSV load failed ({fallback_path}: {e}).")
+
+    print("Using hardcoded default fallback watchlist.")
+    return ["AAPL", "MSFT", "NVDA", "AVGO", "PLTR"]
 
 
 current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 today_str = current_time[:10]
 
-watchlist = load_watchlist(WATCHLIST_FILENAME)
+watchlist = load_watchlist()
 print("Downloading 6-month price history for watchlist...")
 prefetch_history(watchlist, period="6mo")
 
@@ -338,10 +406,20 @@ for symbol in watchlist:
             log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Below 50-Day SMA")
             continue
 
-        # Only fetch Yahoo .info for stocks in a confirmed uptrend
+        # Compute momentum/overextension metrics from already-downloaded history
+        ret_20d = (price / float(df_hist["Close"].iloc[-21]) - 1.0) * 100
+        pct_above_sma50 = (price / sma50 - 1.0) * 100
+
+        delta = df_hist["Close"].diff()
+        gain = delta.clip(lower=0).rolling(14).mean()
+        loss = (-delta.clip(upper=0)).rolling(14).mean()
+        rs = gain / loss.replace(0, float("nan"))
+        rsi_14 = float(100 - (100 / (1 + rs.iloc[-1]))) if pd.notna(rs.iloc[-1]) else 50.0
+
         stock, info = get_stock_info(symbol)
 
         pe = safe_float(info, "forwardPE")
+        trailing_pe = safe_float(info, "trailingPE")
         roe = safe_float(info, "returnOnEquity")
         high = safe_float(info, "fiftyTwoWeekHigh")
         rev = safe_float(info, "revenueGrowth")
@@ -381,9 +459,23 @@ for symbol in watchlist:
             )
             continue
 
+        # Extra balance sheet, cash flow, consensus, and earnings event data
+        debt_to_equity = safe_float(info, "debtToEquity")
+        fcf = safe_float(info, "freeCashflow")
+        total_rev = safe_float(info, "totalRevenue")
+        fcf_margin = (fcf / total_rev * 100) if (fcf is not None and total_rev and total_rev > 0) else None
+        target_price = safe_float(info, "targetMeanPrice")
+        analyst_upside = ((target_price / price - 1.0) * 100) if target_price else None
+
+        earn_ts = info.get("earningsTimestampStart") or info.get("earningsTimestamp")
+        if isinstance(earn_ts, (int, float)) and earn_ts > 0:
+            earnings_str = datetime.fromtimestamp(earn_ts).strftime("%Y-%m-%d")
+        else:
+            earnings_str = "Unknown"
+
         sector = info.get("sector") or "Unknown"
         industry = info.get("industry") or "Unknown"
-        summary = (info.get("longBusinessSummary") or "No summary available.")[:300]
+        summary = (info.get("longBusinessSummary") or "No summary available.")[:600]
         news_block = get_recent_headlines(stock, limit=4)
 
         pre_screened.append(
@@ -394,10 +486,19 @@ for symbol in watchlist:
                 "industry": industry,
                 "price": price,
                 "pe": pe,
+                "trailing_pe": trailing_pe,
                 "roe": roe,
                 "rev": rev,
                 "pm": pm,
+                "debt_to_equity": debt_to_equity,
+                "fcf_margin": fcf_margin,
+                "analyst_upside": analyst_upside,
+                "earnings_date": earnings_str,
                 "dist_from_high": dist_from_high,
+                "ret_20d": ret_20d,
+                "pct_above_sma50": pct_above_sma50,
+                "rsi_14": rsi_14,
+                "quant_rank": rev + roe + (0.05 if (fcf_margin and fcf_margin > 10) else 0.0),
                 "summary": summary,
                 "news": news_block,
             }
@@ -407,7 +508,13 @@ for symbol in watchlist:
         print(f"  [ERROR] Pre-screening {symbol}: {e}")
         log_screen(current_time, symbol, "N/A", "N/A", "N/A", "ERROR", str(e)[:200])
 
-print(f"Quantitative/technical pre-screen complete: {len(pre_screened)} survivors.")
+# Keep top N survivors so the holistic Gemini prompt stays sharp
+pre_screened.sort(key=lambda c: c["quant_rank"], reverse=True)
+if len(pre_screened) > MAX_CANDIDATES_FOR_AI:
+    print(f"Pre-screen yielded {len(pre_screened)} survivors; passing top {MAX_CANDIDATES_FOR_AI} to Gemini.")
+    pre_screened = pre_screened[:MAX_CANDIDATES_FOR_AI]
+else:
+    print(f"Quantitative/technical pre-screen complete: {len(pre_screened)} survivors.")
 
 
 # ==========================================
@@ -422,8 +529,7 @@ open_orders = alpaca_client.get_orders(
 held_symbols = {to_alpaca_symbol(p.symbol) for p in positions}
 open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
 
-held_syms_list = list(held_symbols)
-prefetch_history(held_syms_list, period="6mo")
+prefetch_history(list(held_symbols), period="6mo")
 
 industry_counts: dict[str, int] = {}
 audit_records: list[dict] = []
@@ -435,7 +541,7 @@ for p in positions:
         df_p = get_stock_history(sym, period="6mo")
 
         ind = info.get("industry") or "Unknown"
-        rev = safe_float(info, "revenueGrowth")  # None means missing data (do NOT force-sell)
+        rev = safe_float(info, "revenueGrowth")
 
         if not df_p.empty and len(df_p) >= 50:
             uptrend = float(df_p["Close"].iloc[-1]) > float(df_p["Close"].rolling(50).mean().iloc[-1])
@@ -469,10 +575,8 @@ def close_held_position(sym: str, ind: str, reason: str) -> None:
             try:
                 alpaca_client.cancel_order_by_id(order.id)
             except Exception as cancel_err:
-                # Expected if an OCO sibling leg auto-canceled on Alpaca's backend
                 print(f"  [WARN] Cancel order {order.id} for {sym}: {cancel_err}")
 
-    # Poll briefly so Alpaca unlocks shares held by TP/SL exit legs
     for _ in range(10):
         current_open = alpaca_client.get_orders(
             filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
@@ -492,7 +596,6 @@ sold_any = False
 if not clock.is_open:
     print(f"Market is currently closed (next open: {clock.next_open}). Skipping portfolio sells/rebalancing.")
 else:
-    # Step A: Sell positions failing fundamental growth or 50-day SMA uptrend
     remaining_records = []
     for rec in audit_records:
         if not (rec["rev_ok"] and rec["uptrend"]):
@@ -506,7 +609,6 @@ else:
         else:
             remaining_records.append(rec)
 
-    # Step B: Trim overweight industries starting with lowest revenue growth
     by_industry: dict[str, list[dict]] = {}
     for rec in remaining_records:
         if rec["industry"] != "Unknown":
@@ -534,8 +636,8 @@ if sold_any:
     )
     open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
 
-available_cash = get_available_cash()
-print(f"Post-audit status: {len(held_symbols)} held positions | Available cash: ${available_cash:.2f}")
+available_budget = get_margin_budget()
+print(f"Post-audit status: {len(held_symbols)} held positions | Available budget: ${available_budget:.2f}")
 
 
 # ==========================================
@@ -550,25 +652,26 @@ else:
         "You are a skeptical institutional portfolio manager evaluating a screened cohort of equities "
         "holistically. Never use generic filler phrases such as 'high-conviction', 'industry leader', "
         "or 'strong fundamentals'. Compare candidates against each other and against the existing "
-        "portfolio, citing concrete business drivers, competitive dynamics, and news catalysts/risks."
+        "portfolio. Penalize debt-inflated ROE, negative/weak FCF margins, overextended RSI (>75) or "
+        "parabolic short-term runs, and imminent earnings dates (within ~7 days) that create gap risk."
     )
 
-    holdings_summary = (
-        ", ".join(sorted(held_symbols)) if held_symbols else "None (100% cash)"
-    )
+    holdings_summary = ", ".join(sorted(held_symbols)) if held_symbols else "None (100% cash)"
     industry_summary = (
         ", ".join(f"{k}: {v}" for k, v in sorted(industry_counts.items()) if v > 0)
         or "None"
     )
-    approx_slots = int(available_cash // TARGET_ALLOCATION)
+    approx_slots = int(available_budget // TARGET_ALLOCATION)
 
     candidate_blocks = []
     for c in pre_screened:
         candidate_blocks.append(
             f"""### {c['name']} ({c['symbol']})
 - Sector / Industry: {c['sector']} / {c['industry']}
-- Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}%
-- Forward P/E: {c['pe']:.1f} | ROE: {c['roe'] * 100:.1f}% | Rev Growth: {c['rev'] * 100:.1f}% | Profit Margin: {c['pm'] * 100:.1f}%
+- Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
+- Technicals: 20d Return: {c['ret_20d']:+.1f}% | Above 50-SMA: {c['pct_above_sma50']:+.1f}% | 14d RSI: {c['rsi_14']:.1f}
+- Valuation & Quality: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | ROE: {c['roe'] * 100:.1f}% | Rev Growth: {c['rev'] * 100:.1f}%
+- Margins & Balance Sheet: Profit Margin: {c['pm'] * 100:.1f}% | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'])} | Analyst Target Upside: {fmt_metric(c['analyst_upside'], '%')}
 - Business Overview: {c['summary']}
 - Recent Headlines:
 {c['news']}"""
@@ -580,12 +683,12 @@ Evaluate this entire cohort of {len(pre_screened)} pre-screened stocks as of {to
 Portfolio Context:
 - Currently Held Symbols: {holdings_summary}
 - Current Industry Counts (Max {MAX_STOCKS_PER_INDUSTRY} per industry): {industry_summary}
-- Available Cash: ${available_cash:.2f} (~{approx_slots} new ${TARGET_ALLOCATION:.0f} slots available)
+- Available Budget: ${available_budget:.2f} (~{approx_slots} new ${TARGET_ALLOCATION:.0f} slots available)
 
 Instructions:
-1. Evaluate EVERY candidate in the list below and compare them relative to each other (valuation vs. growth durability, moat quality, and sector/industry diversification).
-2. Check headlines for material red flags (guidance cuts, legal/accounting probes, executive departures, dilution, demand slowdowns) or positive catalysts (earnings beats, major contracts, product launches).
-3. Reject a stock (`pass_stock=False`) if recent news shows an unresolved material red flag, if it duplicates an already overweight industry, or if stronger peers in the cohort outclass it.
+1. Evaluate EVERY candidate in the list below and compare them relative to each other (valuation vs. FCF/balance-sheet quality, moat durability, technical extension, and sector diversification).
+2. Check headlines and Next Earnings dates for material red flags (guidance cuts, legal/accounting probes, executive departures, dilution, demand slowdowns, or imminent binary earnings gap risk).
+3. Reject a stock (`pass_stock=False`) if recent news shows an unresolved material red flag, if it duplicates an already overweight industry, if it is dangerously overextended short-term, or if stronger peers in the cohort outclass it.
 4. Only set `pass_stock=True` if `conviction_score >= {MIN_CONVICTION_SCORE}`.
 
 Candidates:
@@ -602,7 +705,6 @@ Candidates:
                     system_instruction=SYSTEM_INSTRUCTION,
                     response_mime_type="application/json",
                     response_schema=PortfolioJudgment,
-                    temperature=0.2,
                 ),
             )
             if not resp.text and not resp.parsed:
@@ -701,9 +803,9 @@ else:
             print(f"  [SKIP] {sym}: Industry cap ({MAX_STOCKS_PER_INDUSTRY}) reached for {ind}.")
             continue
 
-        if available_cash < TARGET_ALLOCATION:
+        if available_budget < TARGET_ALLOCATION:
             print(
-                f"Stopping: Available cash (${available_cash:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
+                f"Stopping: Remaining budget (${available_budget:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
             )
             break
 
@@ -721,9 +823,9 @@ else:
             qty = max(1, int(round(TARGET_ALLOCATION / price)))
             estimated_cost = price * qty
 
-            if estimated_cost > available_cash:
+            if estimated_cost > available_budget:
                 print(
-                    f"  [SKIP] {sym}: {qty} share(s) cost ${estimated_cost:.2f}, exceeding available cash (${available_cash:.2f})."
+                    f"  [SKIP] {sym}: {qty} share(s) cost ${estimated_cost:.2f}, exceeding available budget (${available_budget:.2f})."
                 )
                 continue
 
@@ -750,7 +852,7 @@ else:
 
             held_symbols.add(sym)
             industry_counts[ind] = industry_counts.get(ind, 0) + 1
-            available_cash -= estimated_cost
+            available_budget -= estimated_cost
             log_trade(
                 current_time,
                 sym,

@@ -1,4 +1,4 @@
-Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes
+Timestamp,Ticker,Forward P/E,ROE (%),Decision,Notes,misc
 2026-11-14 20:45:48,AAPL,33.70,142.3%,REJECTED,Failed Pre-Screen
 2026-11-14 20:45:48,ABNB,29.58,35.8%,AI_PASS,"Airbnb demonstrates strong fundamentals with a healthy P/E ratio, a high Return on Equity (ROE) of 35.8%, and robust revenue growth of 18.9%, indicating solid market leadership and innovation."
 2026-11-14 20:45:48,ADI,24.09,12.2%,AI_PASS,"Analog Devices, Inc. (ADI) demonstrates solid fundamentals with a strong revenue growth of 39.6%, a healthy ROE of 12.2%, and a reasonable P/E ratio of 24.09, positioning it as a strong contender in the innovation and semiconductor space."

@@ -1,39 +1,42 @@
 name: Automated Trading Bot
 
 on:
-  # Runs Monday through Friday at 14:30 UTC (9:30 AM EST / Market Open)
+  # Runs Mon-Fri at 14:32 UTC (~9:32 AM EST; avoids heavy :30 cron congestion)
   schedule:
-    - cron: '30 14 * * 1-5'
-  workflow_dispatch: # Allows you to run the bot manually anytime with a button click!
+    - cron: '32 14 * * 1-5'
+  workflow_dispatch:
 
 jobs:
   run-bot:
     runs-on: ubuntu-latest
-    
+    permissions:
+      contents: write
+
     steps:
       - name: Checkout repository code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
       - name: Install dependencies
         run: |
-          pip install yfinance pandas alpaca-py google-genai
+          pip install yfinance pandas alpaca-py google-genai pydantic
 
       - name: Run Trading Bot Script
         env:
+          TZ: America/New_York
           ALPACA_API_KEY: ${{ secrets.ALPACA_API_KEY }}
           ALPACA_SECRET_KEY: ${{ secrets.ALPACA_SECRET_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
           python trade.py
 
-      # 👇 ADDED: This saves trade_log.csv back to your repository automatically
-      - name: Commit and push updated trade log
-        uses: stefanzweifel/git-auto-commit-action@v5
+      - name: Commit and push updated logs
+        if: ${{ !cancelled() }}
+        uses: stefanzweifel/git-auto-commit-action@v7
         with:
-          commit_message: "Auto-update trade log [skip ci]"
-          file_pattern: "trade_log.csv"
+          commit_message: "Auto-update bot logs [skip ci]"
+          file_pattern: "trade_log.csv screen_log.csv"

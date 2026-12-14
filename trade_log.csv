@@ -10,3 +10,5 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-11 20:48:50,NXPI,BUY,3,253.02,8/10,"GTC Bracket submitted. TP: 316.28, SL: 215.07"
 2026-12-11 20:48:50,META,BUY,1,685.45,8/10,"GTC Bracket submitted. TP: 856.81, SL: 582.63"
 2026-12-11 20:48:50,CPRT,BUY,23,32.03,8/10,"GTC Bracket submitted. TP: 40.04, SL: 27.23"
+2026-12-14 17:29:50,NXPI,SELL,ALL,MKT,N/A,Below 50-day SMA trend fail
+2026-12-14 17:29:50,BRK.B,BUY,1,590.00,8/10,"GTC Bracket submitted. TP: 737.5, SL: 501.5"

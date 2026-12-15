@@ -45,7 +45,7 @@ if missing_keys:
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 3
 TARGET_ALLOCATION = 1000.0
-MAX_ALLOCATION_MULTIPLIER = 1.25  # Cap max single-position cost at 1.25x target ($1250.00)
+MAX_ALLOCATION_MULTIPLIER = 1.5  # Cap max single-position cost at 1.5x target ($1500.00)
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 

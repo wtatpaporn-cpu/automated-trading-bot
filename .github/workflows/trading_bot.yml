@@ -1,9 +1,10 @@
 name: Automated Trading Bot
 
 on:
-  # Runs Mon-Fri at 14:32 UTC (~9:32 AM EST; avoids heavy :30 cron congestion)
+  # Runs Mon-Fri at 9:37 AM Eastern Time year-round
   schedule:
-    - cron: '39 14 * * 1-5'
+    - cron: '37 9 * * 1-5'
+      timezone: 'America/New_York'
   workflow_dispatch:
 
 jobs:

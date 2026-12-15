@@ -3,7 +3,7 @@ name: Automated Trading Bot
 on:
   # Runs Mon-Fri at 14:32 UTC (~9:32 AM EST; avoids heavy :30 cron congestion)
   schedule:
-    - cron: '32 14 * * 1-5'
+    - cron: '39 14 * * 1-5'
   workflow_dispatch:
 
 jobs:

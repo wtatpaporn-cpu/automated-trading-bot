@@ -18,3 +18,5 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-15 14:13:17,APP,BUY,2,457.50,8/10,"GTC Bracket submitted. TP: 571.88, SL: 388.88"
 2026-12-15 14:13:17,MA,BUY,1,641.43,8/10,"GTC Bracket submitted. TP: 801.79, SL: 545.22"
 2026-12-15 14:13:17,ROP,BUY,2,473.10,8/10,"GTC Bracket submitted. TP: 591.38, SL: 402.13"
+2026-12-15 14:20:16,ADP,BUY,3,316.42,7/10,"GTC Bracket submitted. TP: 395.53, SL: 268.96"
+2026-12-15 14:20:16,PG,BUY,6,171.83,7/10,"GTC Bracket submitted. TP: 214.79, SL: 146.06"

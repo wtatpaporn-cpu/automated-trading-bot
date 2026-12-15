@@ -49,8 +49,8 @@ MAX_ALLOCATION_MULTIPLIER = 1.25  # Cap max single-position cost at 1.25x target
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 
-# Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.35 when ready to use margin)
-MAX_LEVERAGE = 1.5               # 1.00 = cash-only; 1.35 = max 1.35x equity exposure
+# Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.5 when ready to use margin)
+MAX_LEVERAGE = 1.5               # 1.00 = cash-only; 1.5 = max 1.5x equity exposure
 MIN_REGT_BP_PCT = 0.25            # Lower limit: keep >= 25% of equity as unused Reg-T buying power
 MIN_EQUITY_FOR_MARGIN = 2500.0    # Safety floor below which margin turns off
 
@@ -60,8 +60,8 @@ BUY_MIN_ROE = 0.08
 BUY_MIN_REV_GROWTH = 0.04         # 4% floor lets mature compounders (AAPL, MSFT, COST) pass
 BUY_MAX_DIST_HIGH = 0.50
 SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
-MAX_CANDIDATES_FOR_AI = 35        # Cap batch size so Gemini's holistic ranking stays sharp
-MIN_CONVICTION_SCORE = 8
+MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking stays sharp
+MIN_CONVICTION_SCORE = 7
 
 # Best free-tier reasoning model (1M context; explicitly set HIGH thinking below)
 GEMINI_MODEL = "gemini-3.5-flash-lite"

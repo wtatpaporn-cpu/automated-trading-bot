@@ -30,3 +30,4 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-15 14:26:24,IDXX,BUY,1,695.00,7/10,"GTC Bracket submitted. TP: 868.75, SL: 590.75"
 2026-12-15 14:26:24,ROP,BUY,2,473.10,7/10,"GTC Bracket submitted. TP: 591.38, SL: 402.13"
 2026-12-15 14:26:24,CPRT,BUY,30,32.97,7/10,"GTC Bracket submitted. TP: 41.21, SL: 28.02"
+2026-12-16 12:01:04,ROP,SELL,ALL,MKT,N/A,Below 50-day SMA trend fail

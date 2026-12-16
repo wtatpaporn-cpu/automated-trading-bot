@@ -64,7 +64,7 @@ MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking 
 MIN_CONVICTION_SCORE = 7
 
 # Best free-tier reasoning model (1M context; explicitly set HIGH thinking below)
-GEMINI_MODEL = "gemini-3.5-flash-lite"
+GEMINI_MODEL = "gemini-flash-latest"
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
 alpaca_client = TradingClient(ALPACA_API_KEY, ALPACA_SECRET_KEY, paper=ALPACA_PAPER)

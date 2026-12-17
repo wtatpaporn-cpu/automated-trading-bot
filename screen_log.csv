@@ -1486,3 +1486,158 @@ Timestamp,Ticker,Forward P/E,ROE (%),Score,Decision,Notes
 2026-12-17 09:39:22,XEL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
 2026-12-17 09:39:22,XOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
 2026-12-17 09:39:22,BATCH_AI,N/A,N/A,N/A,ERROR,Gemini batch call failed
+2026-12-17 11:48:40,AAPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ABBV,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ABT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ACN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ADBE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ADI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ADSK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,AEP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ALAB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ALNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,AMAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,AMT,28.01,33.0%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,ARM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ASML,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,AXON,43.03,7.6%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,AXP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BKNG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BKR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BLK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BMY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,BNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,C,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CMCSA,7.16,11.4%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,COF,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,COP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,COST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CRM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CRWD,145.94,2.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,CRWV,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CSX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CVS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,CVX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DASH,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DDOG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DELL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DUK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,DXCM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,EMR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,EXC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,FANG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,FAST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,FDX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,GEHC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,GEV,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,GILD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,GM,5.65,6.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,GOOGL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,GS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,HD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,HON,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,HONA,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-17 11:48:40,INTC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,INTU,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ISRG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,JNJ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,JPM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,KDP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,KLAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,KO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,LIN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,LITE,17.04,-245.8%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,LLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,LMT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,LOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,LRCX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MAR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MCD,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-17 11:48:40,MCHP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MDLZ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MDT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MELI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MMM,18.20,73.0%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,MNST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MRK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MRNA,-66.38,-34.5%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,MRVL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MSFT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MSTR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,NBIS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,NEE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,NFLX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,NOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,NVDA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ODFL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,ORCL,11.04,31.6%,N/A,REJECTED,Too Far From 52w High (52.1%)
+2026-12-17 11:48:40,ORLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,PANW,93.68,2.4%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,PAYX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,PCAR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,PDD,6.85,21.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,PFE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,PM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,PYPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,QCOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,RKLB,791.49,-6.4%,N/A,REJECTED,Too Far From 52w High (62.5%)
+2026-12-17 11:48:40,ROST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,SBUX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,SCHW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,SNDK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,SNPS,20.15,2.7%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,SO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,SPCX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-17 11:48:40,TER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,TMUS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,TRI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,TSLA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,TTWO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,TXN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,UBER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,UNH,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,UNP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,USB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,VRTX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,VZ,9.02,15.8%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-17 11:48:40,WDAY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,WDC,9.48,129.6%,N/A,REJECTED,Too Far From 52w High (53.0%)
+2026-12-17 11:48:40,WFC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,WMT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,XEL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,XOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-17 11:48:40,MU,4.12,88.3%,3/10,AI_REJECT,News: Wells Fargo downgraded the stock ahead of earnings while management announced a major manufacturing investment. | Bull: Massive revenue growth and high operating profit margins during memory upcycles. | Bear: Imminent earnings date creates acute gap risk alongside an already saturated semiconductor portfolio allocation.
+2026-12-17 11:48:40,PLTR,75.35,40.9%,4/10,AI_REJECT,News: Public short theses highlight concerns over lofty valuation multiples and speculative retail following. | Bull: Exceptional revenue acceleration paired with robust free cash flow conversion. | Bear: Extreme forward valuation multiples leave zero margin for execution missteps.
+2026-12-17 11:48:40,STX,9.62,259.4%,5/10,AI_REJECT,News: Benefiting from broader semiconductor and hardware tech rallies driven by AI infrastructure spending. | Bull: Substantial cyclical revenue recovery and high operating margins. | Bear: Debt-inflated return metrics and volatile cyclicality constrain long-term compounding.
+2026-12-17 11:48:40,FTNT,45.76,153.1%,5/10,AI_REJECT,News: Asset management position reductions contrast with increased capital expenditure allocations. | Bull: Solid free cash flow margin and sticky cybersecurity software deployment. | Bear: Overextended technical momentum and premium valuation multiples limit near-term upside.
+2026-12-17 11:48:40,AMD,28.17,12.0%,4/10,AI_REJECT,News: Analyst target raises catalyzed a sharp one-day rally amidst ongoing export policy debates. | Bull: Expanding data center GPU market share and robust multi-year demand drivers. | Bear: Portfolio already maxes out semiconductor exposure alongside compressed near-term return momentum.
+2026-12-17 11:48:40,CDNS,32.84,22.9%,7/10,AI_PASS,News: Broader design software sector noise contrasts with multi-year relative outperformance trends. | Bull: High recurring revenue streams and solid free cash flow generation within electronic design automation tools. | Bear: Valuation trades at a rich forward multiple sensitive to enterprise software spending slowdowns.
+2026-12-17 11:48:40,META,19.83,32.3%,6/10,AI_REJECT,News: European regulatory fines regarding addictive design apply pressure across social media platforms. | Bull: Dominant advertising ecosystem scale and expanding artificial intelligence capabilities. | Bear: Subdued free cash flow margin relative to operating income due to heavy infrastructure spending.
+2026-12-17 11:48:40,ADP,22.88,78.9%,6/10,AI_REJECT,News: Routine dividend discussions and upcoming peer earnings create background noise. | Bull: Sticky human capital management software generating dependable recurring cash flows. | Bear: Elevated debt-to-equity ratio and modest top-line growth limit capital appreciation.
+2026-12-17 11:48:40,MA,27.80,231.4%,8/10,AI_PASS,News: Expanded partnership to integrate artificial intelligence spend intelligence into commercial payment programs. | Bull: Elite profit margins and exceptional free cash flow generation underpinning a toll-booth business model. | Bear: Substantial debt load on the balance sheet and vulnerability to cross-border volume fluctuations.
+2026-12-17 11:48:40,CTAS,36.16,41.4%,6/10,AI_REJECT,News: Fiscal second-quarter earnings beat consensus estimates and management raised full-year guidance. | Bull: Consistent uniform rental demand producing reliable revenue growth and profitability. | Bear: Premium valuation multiple leaves little room for operational deceleration.
+2026-12-17 11:48:40,GE,35.19,50.2%,6/10,AI_REJECT,News: Routine aerospace sector developments and analyst commentary provide minimal near-term catalysts. | Bull: Strong commercial engine aftermarket demand and growing service revenues. | Bear: Heavy leverage and elevated forward valuation cap multiple expansion potential.
+2026-12-17 11:48:40,SHOP,66.75,16.8%,5/10,AI_REJECT,News: Strong Black Friday performance metrics fuel retail optimism and short-term price appreciation. | Bull: Rapid expansion in gross merchandise volume and increasing Shop Pay adoption. | Bear: Parabolic short-term run and stretched valuation multiples increase downside volatility.
+2026-12-17 11:48:40,ROP,18.39,13.2%,8/10,AI_PASS,News: Application software segment momentum benefits from recurring SaaS adoption trends. | Bull: High profit and free cash flow margins supported by mission-critical vertical software monopolies. | Bear: Modest revenue growth rates require disciplined capital allocation for value creation.
+2026-12-17 11:48:40,CEG,19.86,18.3%,3/10,AI_REJECT,News: Executive appointment announcements align with growing nuclear energy demand narratives for data centers. | Bull: Strategic positioning in clean nuclear power generation serving massive technology enterprise loads. | Bear: Deeply negative free cash flow margin creates severe capital allocation headwinds.
+2026-12-17 11:48:40,PG,23.03,29.6%,7/10,AI_PASS,News: Pilot partnerships integrating retail media networks into creator advertising programs provide steady engagement. | Bull: Defensive consumer staple pricing power yielding reliable cash flows and consistent margins. | Bear: Slower top-line revenue growth profile caps aggressive multiple expansion.
+2026-12-17 11:48:40,IBM,20.39,34.8%,6/10,AI_REJECT,News: Launch of joint transformation initiatives with cloud providers highlights hybrid infrastructure expansion. | Bull: Expanding software segment margins and solid free cash flow generation. | Bear: Significant debt load and modest organic revenue growth constrain valuation upside.
+2026-12-17 11:48:40,GD,18.97,18.0%,4/10,AI_REJECT,News: Morgan Stanley double-downgraded the stock to sell due to margin pressures in the technologies segment. | Bull: Substantial defense backlog providing multi-year revenue visibility. | Bear: Unfavorable analyst rating actions and margin compression risks outweigh backlog strength.
+2026-12-17 11:48:40,BRK.B,24.59,10.6%,8/10,AI_PASS,News: Standard operating updates and insurance industry outlook reports reflect stable underwriting conditions. | Bull: Massive cash reserves and diversified ownership of cash-cow operating subsidiaries providing ultimate downside protection. | Bear: Conglomerate structure makes meaningful outperformance difficult during aggressive growth cycles.
+2026-12-17 11:48:40,AMGN,18.76,78.4%,5/10,AI_REJECT,News: Dividend increase announcements highlight shareholder returns amid general healthcare sector trends. | Bull: Broad portfolio of established biologic therapeutics and steady revenue generation. | Bear: Extreme debt-to-equity ratio resulting from past acquisitions limits balance sheet flexibility.
+2026-12-17 11:48:40,AMZN,23.67,27.4%,5/10,AI_REJECT,News: Municipal delivery disputes in urban centers highlight ongoing regulatory and operational friction. | Bull: Market-leading cloud computing division and dominant e-commerce logistics infrastructure. | Bear: Negative free cash flow margin in the trailing period raises capital efficiency concerns.
+2026-12-17 11:48:40,DHR,24.82,8.2%,8/10,AI_PASS,News: Reacceleration of biotechnology customer orders drives positive sentiment across life science tools. | Bull: High recurring consumable revenue streams and strong free cash flow margins. | Bear: Valuation reflects expectations of a sustained life sciences recovery leaving little margin for error.
+2026-12-17 11:48:40,TMO,25.21,13.4%,7/10,AI_PASS,News: Sector recovery trends gain traction across analytical instruments and biopharma services. | Bull: Diversified market leadership in life science tools with resilient margin profiles. | Bear: Elevated capital intensity and debt load temper aggressive multiple expansion.
+2026-12-17 11:48:40,DIS,14.73,9.1%,6/10,AI_REJECT,News: Upcoming theatrical releases and streaming metrics drive steady consumer interest. | Bull: Unrivaled intellectual property portfolio across entertainment and experiences segments. | Bear: Low free cash flow margin relative to traditional media peers limits capital return flexibility.
+2026-12-17 11:48:40,RTX,24.40,12.8%,6/10,AI_REJECT,News: Routine defense contract awards provide steady operational updates without major catalysts. | Bull: Balanced exposure to commercial aerospace aftermarket and defense systems. | Bear: Modest profit margins and moderate leverage constrain earnings growth velocity.
+2026-12-17 11:48:40,PEP,15.96,52.2%,6/10,AI_REJECT,News: Dividend sustainability focus highlights mature consumer packaged goods challenges. | Bull: Global footprint in convenient foods and beverages providing defensive earnings stability. | Bear: High debt-to-equity ratio and sluggish volume growth weigh on equity performance.
+2026-12-17 11:48:40,UPS,13.62,28.6%,5/10,AI_REJECT,News: Fleet modernization announcements include cargo aircraft orders to expand international capabilities. | Bull: Essential global logistics infrastructure with reliable cash generation under normalized conditions. | Bear: Narrow profit margins and heavy financial leverage increase sensitivity to volume drops.
+2026-12-17 11:48:40,CCEP,21.02,23.5%,6/10,AI_REJECT,News: Franchise bottling expansion plans into new European markets outline long-term growth paths. | Bull: Strong distribution networks and steady cash generation from beverage bottling. | Bear: Substantial debt load from franchise consolidation limits aggressive capital deployment.
+2026-12-17 11:48:40,T,8.69,11.6%,6/10,AI_REJECT,News: Open RAN network modernization milestones highlight ongoing infrastructure upgrades. | Bull: High dividend yield supported by essential telecommunications subscription cash flows. | Bear: Heavy capital expenditure requirements and elevated debt levels constrain operational agility.
+2026-12-17 11:48:40,FER,42.22,11.6%,5/10,AI_REJECT,News: Multi-year share price appreciation prompts questions regarding valuation stretch. | Bull: Concession-based toll road assets providing inflation-linked recurring cash flows. | Bear: High leverage and stretched valuation multiples after a powerful run limit upside.

@@ -47,7 +47,7 @@ if missing_keys:
     sys.exit(f"Missing required environment variables: {', '.join(missing_keys)}")
 
 # Portfolio & Risk Controls
-MAX_STOCKS_PER_INDUSTRY = 3
+MAX_STOCKS_PER_INDUSTRY = 4
 TARGET_ALLOCATION = 1000.0
 MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap max single-position cost at 1.5x target ($1500.00)
 TAKE_PROFIT_PCT = 0.25

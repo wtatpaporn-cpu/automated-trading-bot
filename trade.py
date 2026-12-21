@@ -1,7 +1,9 @@
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
 import csv
 import io
 import os
+import random
 import sys
 import time
 
@@ -12,8 +14,9 @@ from alpaca.trading.client import TradingClient
 from alpaca.trading.enums import OrderClass, OrderSide, QueryOrderStatus, TimeInForce
 from alpaca.trading.requests import (
     GetOrdersRequest,
-    MarketOrderRequest,
+    LimitOrderRequest,
     StopLossRequest,
+    StopOrderRequest,
     TakeProfitRequest,
 )
 from google import genai
@@ -29,6 +32,7 @@ ALPACA_API_KEY = os.environ.get("ALPACA_API_KEY")
 ALPACA_SECRET_KEY = os.environ.get("ALPACA_SECRET_KEY")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
 ALPACA_PAPER = os.environ.get("ALPACA_PAPER", "true").strip().lower() != "false"
+RUN_SCREEN_WHEN_CLOSED = os.environ.get("RUN_SCREEN_WHEN_CLOSED", "false").strip().lower() == "true"
 
 missing_keys = [
     name
@@ -45,26 +49,41 @@ if missing_keys:
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 3
 TARGET_ALLOCATION = 1000.0
-MAX_ALLOCATION_MULTIPLIER = 1.5  # Cap max single-position cost at 1.5x target ($1500.00)
+MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap max single-position cost at 1.5x target ($1500.00)
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
+ENTRY_LIMIT_SLIPPAGE_PCT = 0.005  # +0.5% marketable limit buffer to keep bracket legs aligned
+MAX_QUOTE_SPREAD_PCT = 0.02       # Ignore wide/stale quotes with >2% bid-ask spread
+MAX_LIVE_PRICE_DRIFT_PCT = 0.10   # Reject live quotes >10% away from reference price
+
+# Conviction Upgrade Controls (when an industry is already at MAX_STOCKS_PER_INDUSTRY)
+ENABLE_INDUSTRY_UPGRADES = True
+UPGRADE_MIN_SCORE = 9
+UPGRADE_RANK_MARGIN = 0.10        # Newcomer quant_rank must beat weakest incumbent by +0.10
 
 # Margin Guardrails (set MAX_LEVERAGE = 1.25 to 1.5 when ready to use margin)
-MAX_LEVERAGE = 1.5               # 1.00 = cash-only; 1.5 = max 1.5x equity exposure
-MIN_REGT_BP_PCT = 0.25            # Lower limit: keep >= 25% of equity as unused Reg-T buying power
+MAX_LEVERAGE = 1.5                # 1.00 = cash-only; 1.5 = max 1.5x equity exposure
+MIN_REGT_BP_PCT = 0.25            # Keep >= 25% of equity as unused Reg-T buying power
 MIN_EQUITY_FOR_MARGIN = 2500.0    # Safety floor below which margin turns off
 
 # Screening & AI Controls
 BUY_MAX_FORWARD_PE = 90.0
 BUY_MIN_ROE = 0.08
 BUY_MIN_REV_GROWTH = 0.04         # 4% floor lets mature compounders (AAPL, MSFT, COST) pass
+CYCLICAL_MIN_FCF_MARGIN = 8.0     # Allows Energy/Materials with >=0% rev growth & >=8% FCF margin
 BUY_MAX_DIST_HIGH = 0.50
 SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
 MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking stays sharp
 MIN_CONVICTION_SCORE = 7
+INFO_FETCH_WORKERS = 5
 
-# Best free-tier reasoning model (1M context; explicitly set HIGH thinking below)
-GEMINI_MODEL = "gemini-3.8-flash"
+# Active free-tier models supporting 1M context, Thinking, and Structured Outputs
+GEMINI_MODELS = [
+    "gemini-4-hydrogen",
+    "gemini-helium",
+    "gemini-3.8-flash",
+    "gemini-3.5-flash-lite",
+]
 
 ai_client = genai.Client(api_key=GEMINI_API_KEY)
 alpaca_client = TradingClient(ALPACA_API_KEY, ALPACA_SECRET_KEY, paper=ALPACA_PAPER)
@@ -133,6 +152,25 @@ def to_alpaca_symbol(symbol: str) -> str:
     return symbol.strip().upper().replace("-", ".")
 
 
+def compute_quant_rank(
+    rev: float,
+    roe: float,
+    fcf_margin: float | None,
+    debt_to_equity: float | None,
+    pe: float,
+) -> float:
+    growth_pct = max(rev * 100.0, 2.0)
+    peg = pe / growth_pct
+    peg_penalty = min(max(peg - 1.5, 0.0) * 0.05, 0.15)
+    return (
+        rev
+        + min(roe, 0.35)
+        + (max(min(fcf_margin, 40.0), -20.0) / 100.0 if fcf_margin is not None else 0.0)
+        - (min(max(debt_to_equity, 0.0), 300.0) / 1000.0 if debt_to_equity is not None else 0.0)
+        - peg_penalty
+    )
+
+
 def log_csv(filepath: str, headers: list[str], row: list) -> None:
     if os.path.isfile(filepath):
         try:
@@ -189,6 +227,31 @@ def log_trade(
     )
 
 
+def load_today_trade_symbols(today: str) -> tuple[set[str], set[str]]:
+    bought_today: set[str] = set()
+    sold_today: set[str] = set()
+    if not os.path.isfile(TRADE_LOG_FILENAME):
+        return bought_today, sold_today
+    try:
+        with open(TRADE_LOG_FILENAME, mode="r", newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            for row in reader:
+                ts = str(row.get("Timestamp", ""))
+                if not ts.startswith(today):
+                    continue
+                sym = to_alpaca_symbol(row.get("Ticker", ""))
+                action = str(row.get("Action", "")).strip().upper()
+                if not sym or sym == "SYSTEM":
+                    continue
+                if action == "BUY":
+                    bought_today.add(sym)
+                elif action == "SELL":
+                    sold_today.add(sym)
+    except Exception as e:
+        print(f"  [WARN] Could not read today's trade history: {e}")
+    return bought_today, sold_today
+
+
 _yf_info_cache: dict[str, tuple[yf.Ticker, dict]] = {}
 _yf_hist_cache: dict[str, pd.DataFrame] = {}
 
@@ -229,20 +292,41 @@ def prefetch_history(alpaca_symbols: list[str], period: str = "6mo") -> None:
         print(f"Batch history download warning ({e}); will fall back to per-ticker fetch.")
 
 
+def _fetch_single_info(alpaca_symbol: str) -> tuple[str, yf.Ticker, dict]:
+    yf_sym = to_yf_symbol(alpaca_symbol)
+    ticker_obj = yf.Ticker(yf_sym)
+    info: dict = {}
+    for attempt in range(2):
+        try:
+            info = ticker_obj.info or {}
+            if info:
+                break
+        except Exception:
+            pass
+        if attempt == 0:
+            time.sleep(0.5)
+    return yf_sym, ticker_obj, info
+
+
+def prefetch_info(alpaca_symbols: list[str], max_workers: int = INFO_FETCH_WORKERS) -> None:
+    pending = [s for s in alpaca_symbols if to_yf_symbol(s) not in _yf_info_cache]
+    if not pending:
+        return
+    with ThreadPoolExecutor(max_workers=max_workers) as executor:
+        futures = {executor.submit(_fetch_single_info, sym): sym for sym in pending}
+        for future in as_completed(futures):
+            try:
+                yf_sym, ticker_obj, info = future.result()
+                _yf_info_cache[yf_sym] = (ticker_obj, info)
+            except Exception as e:
+                sym = futures[future]
+                print(f"  [WARN] Info prefetch failed for {sym}: {e}")
+
+
 def get_stock_info(alpaca_symbol: str) -> tuple[yf.Ticker, dict]:
     yf_sym = to_yf_symbol(alpaca_symbol)
     if yf_sym not in _yf_info_cache:
-        ticker_obj = yf.Ticker(yf_sym)
-        info: dict = {}
-        for attempt in range(2):
-            try:
-                info = ticker_obj.info or {}
-                if info:
-                    break
-            except Exception:
-                pass
-            if attempt == 0:
-                time.sleep(0.5)
+        _, ticker_obj, info = _fetch_single_info(alpaca_symbol)
         _yf_info_cache[yf_sym] = (ticker_obj, info)
     return _yf_info_cache[yf_sym]
 
@@ -281,8 +365,8 @@ def get_recent_headlines(stock: yf.Ticker, limit: int = 5) -> str:
     return "\n".join(lines) if lines else "No recent news available."
 
 
-def get_live_price(alpaca_symbol: str) -> float | None:
-    # Prefer live ask quote for market BUY orders; fall back to latest trade
+def get_live_price(alpaca_symbol: str, ref_price: float | None = None) -> float | None:
+    # Prefer tight live ask quote; fall back to latest trade if spread is wide or stale
     for feed in (None, DataFeed.IEX):
         try:
             req = (
@@ -293,11 +377,16 @@ def get_live_price(alpaca_symbol: str) -> float | None:
             quotes = data_client.get_stock_latest_quote(req)
             quote = quotes.get(alpaca_symbol)
             if quote is not None:
-                ask_price = getattr(quote, "ask_price", None)
-                if ask_price is None and isinstance(quote, dict):
-                    ask_price = quote.get("ap")
-                if ask_price and float(ask_price) > 0:
-                    return float(ask_price)
+                ask_val = getattr(quote, "ask_price", None)
+                bid_val = getattr(quote, "bid_price", None)
+                if ask_val is None and isinstance(quote, dict):
+                    ask_val = quote.get("ap")
+                    bid_val = quote.get("bp")
+                ask = float(ask_val) if ask_val else 0.0
+                bid = float(bid_val) if bid_val else 0.0
+                if ask > 0 and bid > 0 and ((ask - bid) / ask) <= MAX_QUOTE_SPREAD_PCT:
+                    if ref_price is None or abs(ask - ref_price) / ref_price <= MAX_LIVE_PRICE_DRIFT_PCT:
+                        return ask
         except Exception:
             continue
 
@@ -311,11 +400,13 @@ def get_live_price(alpaca_symbol: str) -> float | None:
             trades = data_client.get_stock_latest_trade(req)
             trade = trades.get(alpaca_symbol)
             if trade is not None:
-                price = getattr(trade, "price", None)
-                if price is None and isinstance(trade, dict):
-                    price = trade.get("p")
-                if price and float(price) > 0:
-                    return float(price)
+                price_val = getattr(trade, "price", None)
+                if price_val is None and isinstance(trade, dict):
+                    price_val = trade.get("p")
+                price = float(price_val) if price_val else 0.0
+                if price > 0:
+                    if ref_price is None or abs(price - ref_price) / ref_price <= MAX_LIVE_PRICE_DRIFT_PCT:
+                        return price
         except Exception:
             continue
 
@@ -335,33 +426,39 @@ def get_margin_budget(open_orders: list | None = None) -> float:
             if o.notional:
                 pending_buy_reserve += float(o.notional)
             elif o.qty:
+                filled_qty = float(getattr(o, "filled_qty", 0) or 0)
+                rem_qty = max(0.0, float(o.qty) - filled_qty)
+                if rem_qty <= 0:
+                    continue
                 ref_price = o.limit_price or o.stop_price
                 if ref_price:
-                    pending_buy_reserve += float(o.qty) * float(ref_price)
+                    pending_buy_reserve += rem_qty * float(ref_price)
                 else:
                     sym = to_alpaca_symbol(o.symbol)
                     live_px = get_live_price(sym)
                     if live_px:
-                        pending_buy_reserve += float(o.qty) * live_px
+                        pending_buy_reserve += rem_qty * live_px
 
     equity = float(account.equity)
     long_mv = float(account.long_market_value)
     regt_bp = float(account.regt_buying_power)
     cash = float(account.cash)
 
+    # Cash does not pre-deduct open buy orders, so subtract pending_buy_reserve
     if MAX_LEVERAGE <= 1.0 or equity < MIN_EQUITY_FOR_MARGIN:
         return max(0.0, cash - pending_buy_reserve)
 
+    # long_mv only counts filled positions, whereas regt_bp already deducts open buy orders
     max_exposure = equity * MAX_LEVERAGE
     leverage_room = max_exposure - long_mv - pending_buy_reserve
     bp_floor = equity * MIN_REGT_BP_PCT
-    usable_regt_bp = regt_bp - bp_floor - pending_buy_reserve
+    usable_regt_bp = regt_bp - bp_floor
 
     return max(0.0, min(leverage_room, usable_regt_bp))
 
 
 # ==========================================
-# 3. LOAD WATCHLIST (LOCAL CSV)
+# 3. LOAD WATCHLIST & CHECK MARKET CLOCK
 # ==========================================
 def load_watchlist() -> list[str]:
     if os.path.isfile(WATCHLIST_FILE):
@@ -415,36 +512,75 @@ def load_watchlist() -> list[str]:
 current_time = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 today_str = current_time[:10]
 
-watchlist = load_watchlist()
-
-
-# ==========================================
-# 4. PORTFOLIO AUDIT & REBALANCING (MARKET HOURS ONLY)
-# ==========================================
 clock = alpaca_client.get_clock()
+if not clock.is_open and not RUN_SCREEN_WHEN_CLOSED:
+    print(f"Market is currently closed. Next open: {clock.next_open}. Exiting before screening/AI calls.")
+    log_trade(
+        current_time,
+        "SYSTEM",
+        "SKIP_CLOSED",
+        "0",
+        "N/A",
+        "N/A",
+        f"Market closed; next open at {clock.next_open}",
+    )
+    sys.exit(0)
+
+watchlist = load_watchlist()
+bought_today_symbols, sold_today_symbols = load_today_trade_symbols(today_str)
+
+
+# ==========================================
+# 4. PORTFOLIO AUDIT & REBALANCING
+# ==========================================
 positions = alpaca_client.get_all_positions()
 open_orders = alpaca_client.get_orders(
     filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
 )
 
-held_symbols = {to_alpaca_symbol(p.symbol) for p in positions}
+held_positions_map = {to_alpaca_symbol(p.symbol): p for p in positions}
+held_symbols = set(held_positions_map.keys())
 open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
-sold_today_symbols: set[str] = set()
 
 print("Downloading 6-month price history for watchlist and held positions...")
 prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period="6mo")
 
+# Prefetch Yahoo info for held positions + watchlist stocks above their 50-day SMA
+above_sma_watchlist: list[str] = []
+for symbol in watchlist:
+    if symbol in held_symbols or symbol in open_order_symbols or symbol in sold_today_symbols:
+        continue
+    df_h = get_stock_history(symbol, period="6mo")
+    if not df_h.empty and len(df_h) >= 50:
+        px = float(df_h["Close"].iloc[-1])
+        sma50 = float(df_h["Close"].rolling(50).mean().iloc[-1])
+        if px > 0 and px > sma50:
+            above_sma_watchlist.append(symbol)
+
+info_targets = list(dict.fromkeys(list(held_symbols) + above_sma_watchlist))
+print(f"Fetching fundamentals in parallel for {len(info_targets)} held/uptrending symbols...")
+prefetch_info(info_targets, max_workers=INFO_FETCH_WORKERS)
+
 industry_counts: dict[str, int] = {}
 audit_records: list[dict] = []
 
-for p in positions:
-    sym = to_alpaca_symbol(p.symbol)
+for sym, p in held_positions_map.items():
     try:
         _, info = get_stock_info(sym)
         df_p = get_stock_history(sym, period="6mo")
 
         ind = info.get("industry") or "Unknown"
         rev = safe_float(info, "revenueGrowth")
+        pe = safe_float(info, "forwardPE")
+        roe = safe_float(info, "returnOnEquity")
+        debt_to_equity = safe_float(info, "debtToEquity")
+        fcf = safe_float(info, "freeCashflow")
+        total_rev = safe_float(info, "totalRevenue")
+        fcf_margin = (fcf / total_rev * 100) if (fcf is not None and total_rev and total_rev > 0) else None
+
+        q_rank: float | None = None
+        if rev is not None and roe is not None and pe is not None and pe > 0:
+            q_rank = compute_quant_rank(rev, roe, fcf_margin, debt_to_equity, pe)
 
         if not df_p.empty and len(df_p) >= 50:
             uptrend = float(df_p["Close"].iloc[-1]) > float(df_p["Close"].rolling(50).mean().iloc[-1])
@@ -463,12 +599,53 @@ for p in positions:
                 "rev": rev,
                 "rev_ok": rev_ok,
                 "uptrend": uptrend,
+                "quant_rank": q_rank,
+                "market_value": float(p.market_value),
+                "avg_entry": float(p.avg_entry_price),
+                "current_price": float(p.current_price),
+                "qty": float(p.qty),
             }
         )
         industry_counts[ind] = industry_counts.get(ind, 0) + 1
     except Exception as e:
         print(f"  [ERROR] Gathering audit data for {sym}: {e}")
         industry_counts["Unknown"] = industry_counts.get("Unknown", 0) + 1
+
+
+def ensure_protective_stop(
+    sym: str,
+    pos_qty: float,
+    ref_price: float,
+    current_open: list | None = None,
+) -> None:
+    if pos_qty <= 0 or ref_price <= 0:
+        return
+    if current_open is None:
+        current_open = alpaca_client.get_orders(
+            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+        )
+    has_sell_order = any(
+        to_alpaca_symbol(o.symbol) == sym and o.side == OrderSide.SELL for o in current_open
+    )
+    if has_sell_order:
+        return
+
+    sl = round(ref_price * (1 - STOP_LOSS_PCT), 2)
+    if sl <= 0 or sl >= ref_price:
+        return
+
+    tif = TimeInForce.GTC if float(pos_qty).is_integer() else TimeInForce.DAY
+    qty_arg = int(pos_qty) if float(pos_qty).is_integer() else pos_qty
+    stop_order = StopOrderRequest(
+        symbol=sym,
+        qty=qty_arg,
+        side=OrderSide.SELL,
+        time_in_force=tif,
+        stop_price=sl,
+    )
+    alpaca_client.submit_order(order_data=stop_order)
+    print(f"  [STOP_RESTORED] {sym}: Submitted protective stop-loss @ ${sl:.2f} ({tif.value})")
+    log_trade(current_time, sym, "STOP_RESTORED", str(qty_arg), f"{ref_price:.2f}", "N/A", f"Protective SL @ {sl:.2f}")
 
 
 def close_held_position(sym: str, ind: str, reason: str) -> None:
@@ -496,12 +673,36 @@ def close_held_position(sym: str, ind: str, reason: str) -> None:
     if not cleared:
         raise RuntimeError(f"Open orders for {sym} did not cancel in time; skipping close_position.")
 
-    alpaca_client.close_position(sym)
+    try:
+        alpaca_client.close_position(sym)
+    except Exception:
+        # Never leave a position naked if close_position fails after bracket cancellation
+        pos = held_positions_map.get(sym)
+        if pos is not None:
+            try:
+                ensure_protective_stop(sym, float(pos.qty), float(pos.current_price))
+            except Exception as stop_err:
+                print(f"  [WARN] Failed to restore protective stop for {sym}: {stop_err}")
+        raise
+
     log_trade(current_time, sym, "SELL", "ALL", "MKT", "N/A", reason)
     held_symbols.discard(sym)
+    held_positions_map.pop(sym, None)
     sold_today_symbols.add(sym)
     if ind in industry_counts:
         industry_counts[ind] = max(0, industry_counts[ind] - 1)
+
+
+def wait_for_sell_settlement(symbols: set[str]) -> list:
+    latest_orders: list = []
+    for _ in range(12):
+        time.sleep(1.0)
+        latest_orders = alpaca_client.get_orders(
+            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
+        )
+        if not any(o.side == OrderSide.SELL and to_alpaca_symbol(o.symbol) in symbols for o in latest_orders):
+            break
+    return latest_orders
 
 
 sold_any = False
@@ -518,6 +719,7 @@ else:
             except Exception as e:
                 print(f"  [ERROR] Selling {rec['symbol']}: {e}")
                 log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
+                remaining_records.append(rec)
         else:
             remaining_records.append(rec)
 
@@ -541,16 +743,23 @@ else:
                     print(f"  [ERROR] Trimming {rec['symbol']}: {e}")
                     log_trade(current_time, rec["symbol"], "SELL_ERROR", "ALL", "MKT", "N/A", str(e)[:200])
 
-if sold_any:
-    # Wait briefly for market close orders to fill so equity/buying power reflect freed capital
-    for _ in range(10):
-        time.sleep(1.0)
-        open_orders = alpaca_client.get_orders(
-            filter=GetOrdersRequest(status=QueryOrderStatus.OPEN, limit=500)
-        )
-        if not any(o.side == OrderSide.SELL and to_alpaca_symbol(o.symbol) in sold_today_symbols for o in open_orders):
-            break
-    open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+    # Audit remaining held positions for missing stop-loss protection
+    if sold_any:
+        open_orders = wait_for_sell_settlement(sold_today_symbols)
+        open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+
+    for sym in list(held_symbols):
+        pos = held_positions_map.get(sym)
+        if pos is None:
+            continue
+        try:
+            ensure_protective_stop(
+                sym, float(pos.qty), float(pos.current_price), current_open=open_orders
+            )
+        except Exception as e:
+            print(f"  [WARN] Protective stop audit error for {sym}: {e}")
+
+    audit_records = [r for r in audit_records if r["symbol"] in held_symbols]
 
 available_budget = get_margin_budget(open_orders=open_orders)
 print(f"Post-audit status: {len(held_symbols)} held positions | Available budget: ${available_budget:.2f}")
@@ -621,10 +830,25 @@ for symbol in watchlist:
             )
             continue
 
+        sector = info.get("sector") or "Unknown"
+        industry = info.get("industry") or "Unknown"
+
+        debt_to_equity = safe_float(info, "debtToEquity")
+        fcf = safe_float(info, "freeCashflow")
+        total_rev = safe_float(info, "totalRevenue")
+        fcf_margin = (fcf / total_rev * 100) if (fcf is not None and total_rev and total_rev > 0) else None
+
+        rev_passes = (rev >= BUY_MIN_REV_GROWTH) or (
+            sector in {"Energy", "Basic Materials"}
+            and rev >= 0.0
+            and fcf_margin is not None
+            and fcf_margin >= CYCLICAL_MIN_FCF_MARGIN
+        )
+
         if not (
             (0 < pe <= BUY_MAX_FORWARD_PE)
             and (roe >= BUY_MIN_ROE)
-            and (rev >= BUY_MIN_REV_GROWTH)
+            and rev_passes
             and (pm is not None and pm > -0.10)
         ):
             log_screen(
@@ -638,11 +862,6 @@ for symbol in watchlist:
             )
             continue
 
-        # Balance sheet, cash flow, consensus, and upcoming earnings data
-        debt_to_equity = safe_float(info, "debtToEquity")
-        fcf = safe_float(info, "freeCashflow")
-        total_rev = safe_float(info, "totalRevenue")
-        fcf_margin = (fcf / total_rev * 100) if (fcf is not None and total_rev and total_rev > 0) else None
         target_price = safe_float(info, "targetMeanPrice")
         analyst_upside = ((target_price / price - 1.0) * 100) if target_price else None
 
@@ -652,18 +871,9 @@ for symbol in watchlist:
         else:
             earnings_str = "Unknown"
 
-        sector = info.get("sector") or "Unknown"
-        industry = info.get("industry") or "Unknown"
         summary = (info.get("longBusinessSummary") or "No summary available.")[:600]
         news_block = get_recent_headlines(stock, limit=4)
-
-        quant_rank = (
-            rev
-            + min(roe, 0.35)
-            + (max(min(fcf_margin, 40.0), -20.0) / 100.0 if fcf_margin is not None else 0.0)
-            - (min(max(debt_to_equity, 0.0), 300.0) / 1000.0 if debt_to_equity is not None else 0.0)
-            - (0.10 if pe > 40 else 0.0)
-        )
+        quant_rank = compute_quant_rank(rev, roe, fcf_margin, debt_to_equity, pe)
 
         pre_screened.append(
             {
@@ -705,8 +915,90 @@ else:
 
 
 # ==========================================
-# 6. HOLISTIC AI EVALUATION (SINGLE BATCH CALL)
+# 6. HOLISTIC AI EVALUATION (MULTI-MODEL FALLBACK)
 # ==========================================
+def _is_transient_gemini_error(err: Exception) -> bool:
+    code = getattr(err, "code", None) or getattr(err, "status_code", None)
+    if code in (408, 429, 500, 502, 503, 504):
+        return True
+    if code in (400, 401, 403, 404):
+        return False
+    msg = str(err).lower()
+    return any(
+        tok in msg
+        for tok in (
+            "503",
+            "429",
+            "504",
+            "unavailable",
+            "resource_exhausted",
+            "overloaded",
+            "high demand",
+            "timeout",
+            "deadline",
+        )
+    )
+
+
+def call_gemini_with_fallback(prompt: str, system_instruction: str) -> PortfolioJudgment | None:
+    thinking_high = types.ThinkingLevel.HIGH if hasattr(types, "ThinkingLevel") else "HIGH"
+    thinking_med = types.ThinkingLevel.MEDIUM if hasattr(types, "ThinkingLevel") else "MEDIUM"
+
+    # Try each active model up to 2 times on HIGH thinking, then fall back to MEDIUM on fastest backups
+    for model_name in GEMINI_MODELS:
+        for attempt in range(2):
+            try:
+                resp = ai_client.models.generate_content(
+                    model=model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=system_instruction,
+                        response_mime_type="application/json",
+                        response_schema=PortfolioJudgment,
+                        thinking_config=types.ThinkingConfig(thinking_level=thinking_high),
+                    ),
+                )
+                if not resp.text and not resp.parsed:
+                    raise ValueError("Empty response from Gemini.")
+                print(f"  [INFO] Gemini evaluation completed with {model_name} (HIGH thinking).")
+                return resp.parsed or PortfolioJudgment.model_validate_json(resp.text)
+            except Exception as e:
+                code = getattr(e, "code", None) or getattr(e, "status_code", None)
+                msg = str(e).lower()
+                if code == 404 or "not_found" in msg or "not found" in msg:
+                    print(f"  [INFO] {model_name} unavailable for this key; skipping to next fallback.")
+                    break
+                if code in (400, 401, 403):
+                    print(f"  [ERROR] Non-retryable Gemini error on {model_name}: {e}")
+                    return None
+                if not _is_transient_gemini_error(e):
+                    print(f"  [WARN] Unexpected error on {model_name} ({e}); trying fallback...")
+                    break
+                wait_sec = (2.0 * (attempt + 1)) + random.uniform(1.0, 3.5)
+                print(f"  [WARN] {model_name} high demand/timeout ({e}); retrying in {wait_sec:.1f}s...")
+                time.sleep(wait_sec)
+
+    for model_name in ("gemini-4-hydrogen", "gemini-3.5-flash-lite"):
+        try:
+            resp = ai_client.models.generate_content(
+                model=model_name,
+                contents=prompt,
+                config=types.GenerateContentConfig(
+                    system_instruction=system_instruction,
+                    response_mime_type="application/json",
+                    response_schema=PortfolioJudgment,
+                    thinking_config=types.ThinkingConfig(thinking_level=thinking_med),
+                ),
+            )
+            if resp.text or resp.parsed:
+                print(f"  [INFO] Gemini evaluation completed with {model_name} (MEDIUM thinking fallback).")
+                return resp.parsed or PortfolioJudgment.model_validate_json(resp.text)
+        except Exception as e:
+            print(f"  [WARN] Fallback {model_name} (MEDIUM) failed: {e}")
+
+    return None
+
+
 qualified_candidates: list[dict] = []
 
 if not pre_screened:
@@ -752,38 +1044,18 @@ Portfolio Context:
 Instructions:
 1. Evaluate EVERY candidate in the list below and compare them relative to each other (valuation vs. FCF/balance-sheet quality, moat durability, technical extension, and sector diversification).
 2. Check headlines and Next Earnings dates for material red flags (guidance cuts, legal/accounting probes, executive departures, dilution, demand slowdowns, or imminent binary earnings gap risk).
-3. Reject a stock (`pass_stock=False`) if recent news shows an unresolved material red flag, if it duplicates an already overweight industry, if it is dangerously overextended short-term, or if stronger peers in the cohort outclass it.
+3. Reject a stock (`pass_stock=False`) if recent news shows an unresolved material red flag, if it is dangerously overextended short-term, or if stronger peers in the cohort outclass it. If an industry is already at the cap of {MAX_STOCKS_PER_INDUSTRY}, do NOT auto-reject a standout candidate solely for industry count—still score it honestly (`1–10`) if its quality, growth, and momentum clearly beat weaker peers.
 4. Only set `pass_stock=True` if `conviction_score >= {MIN_CONVICTION_SCORE}`.
 
 Candidates:
 {chr(10).join(candidate_blocks)}
 """.strip()
 
-    judgment: PortfolioJudgment | None = None
-    for attempt in range(3):
-        try:
-            resp = ai_client.models.generate_content(
-                model=GEMINI_MODEL,
-                contents=holistic_prompt,
-                config=types.GenerateContentConfig(
-                    system_instruction=SYSTEM_INSTRUCTION,
-                    response_mime_type="application/json",
-                    response_schema=PortfolioJudgment,
-                    thinking_config=types.ThinkingConfig(thinking_level="HIGH"),
-                ),
-            )
-            if not resp.text and not resp.parsed:
-                raise ValueError("Empty response from Gemini.")
-            judgment = resp.parsed or PortfolioJudgment.model_validate_json(resp.text)
-            break
-        except Exception as e:
-            wait_sec = 2 ** (attempt + 1)
-            print(f"  [WARN] Gemini batch call attempt {attempt + 1} failed ({e}); retrying in {wait_sec}s...")
-            time.sleep(wait_sec)
+    judgment = call_gemini_with_fallback(holistic_prompt, SYSTEM_INSTRUCTION)
 
     if judgment is None:
-        print("  [ERROR] Holistic Gemini evaluation failed after retries.")
-        log_screen(current_time, "BATCH_AI", "N/A", "N/A", "N/A", "ERROR", "Gemini batch call failed")
+        print("  [ERROR] Holistic Gemini evaluation failed across all fallback models.")
+        log_screen(current_time, "BATCH_AI", "N/A", "N/A", "N/A", "ERROR", "Gemini batch call failed across fallbacks")
     else:
         print(f"\nGemini Portfolio View: {judgment.portfolio_summary}\n")
         candidates_by_sym = {c["symbol"]: c for c in pre_screened}
@@ -805,6 +1077,7 @@ Candidates:
                     {
                         "symbol": sym,
                         "score": score,
+                        "quant_rank": cand["quant_rank"],
                         "industry": cand["industry"],
                         "price": cand["price"],
                         "pe": cand["pe"],
@@ -838,13 +1111,30 @@ Candidates:
         if missing_from_ai:
             print(f"  [WARN] Gemini omitted {len(missing_from_ai)} candidate(s): {', '.join(sorted(missing_from_ai))}")
 
-qualified_candidates.sort(key=lambda item: item["score"], reverse=True)
-print(f"Screening complete: {len(qualified_candidates)} approved (ranked by conviction).")
+qualified_candidates.sort(key=lambda item: (item["score"], item["quant_rank"]), reverse=True)
+print(f"Screening complete: {len(qualified_candidates)} approved (ranked by conviction & quant rank).")
 
 
 # ==========================================
-# 7. EXECUTE ORDERS (MARKET CHECK + GTC BRACKETS)
+# 7. EXECUTE ORDERS (MARKETABLE LIMIT + GTC BRACKETS)
 # ==========================================
+def find_upgrade_incumbent(ind: str, cand_rank: float) -> dict | None:
+    eligible = [
+        r
+        for r in audit_records
+        if r["industry"] == ind
+        and r["symbol"] in held_symbols
+        and r["symbol"] not in bought_today_symbols
+        and r["quant_rank"] is not None
+    ]
+    if not eligible:
+        return None
+    weakest = min(eligible, key=lambda r: r["quant_rank"])
+    if cand_rank > weakest["quant_rank"] + UPGRADE_RANK_MARGIN:
+        return weakest
+    return None
+
+
 if not clock.is_open:
     print(f"Market is currently closed. Next open: {clock.next_open}. Skipping order execution.")
     log_trade(
@@ -863,37 +1153,46 @@ else:
         sym = candidate["symbol"]
         ind = candidate["industry"]
         score = candidate["score"]
+        cand_rank = candidate["quant_rank"]
+        ref_price = candidate["price"]
 
         if sym in held_symbols or sym in open_order_symbols or sym in sold_today_symbols:
             print(f"  [SKIP] {sym}: Already held, has an open order, or sold today.")
             continue
 
-        if ind != "Unknown" and industry_counts.get(ind, 0) >= MAX_STOCKS_PER_INDUSTRY:
-            print(f"  [SKIP] {sym}: Industry cap ({MAX_STOCKS_PER_INDUSTRY}) reached for {ind}.")
-            continue
+        at_industry_cap = ind != "Unknown" and industry_counts.get(ind, 0) >= MAX_STOCKS_PER_INDUSTRY
+        upgrade_incumbent: dict | None = None
 
-        if available_budget < TARGET_ALLOCATION:
-            print(
-                f"Stopping: Remaining budget (${available_budget:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
-            )
-            break
-
-        try:
-            price = get_live_price(sym)
-            if price is None or price <= 0:
-                print(f"  [SKIP] {sym}: Could not retrieve live Alpaca quote/trade.")
+        if at_industry_cap:
+            if ENABLE_INDUSTRY_UPGRADES and score >= UPGRADE_MIN_SCORE:
+                upgrade_incumbent = find_upgrade_incumbent(ind, cand_rank)
+            if upgrade_incumbent is None:
+                print(f"  [SKIP] {sym}: Industry cap ({MAX_STOCKS_PER_INDUSTRY}) reached for {ind}.")
                 continue
 
-            if price > max_allowed_cost:
+        if upgrade_incumbent is None and available_budget < TARGET_ALLOCATION:
+            print(
+                f"  [SKIP] {sym}: Remaining budget (${available_budget:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
+            )
+            continue
+
+        try:
+            price = get_live_price(sym, ref_price=ref_price)
+            if price is None or price <= 0:
+                print(f"  [SKIP] {sym}: Could not retrieve valid live Alpaca quote/trade.")
+                continue
+
+            entry_limit = round(price * (1 + ENTRY_LIMIT_SLIPPAGE_PCT), 2)
+            if entry_limit > max_allowed_cost:
                 print(
-                    f"  [SKIP] {sym}: Live share price (${price:.2f}) exceeds max per-position cap (${max_allowed_cost:.2f}) for integer bracket orders."
+                    f"  [SKIP] {sym}: Entry limit (${entry_limit:.2f}) exceeds max per-position cap (${max_allowed_cost:.2f}) for integer bracket orders."
                 )
                 continue
 
             qty = max(1, int(round(TARGET_ALLOCATION / price)))
-            if price * qty > max_allowed_cost:
-                qty = max(1, int(TARGET_ALLOCATION // price))
-            estimated_cost = price * qty
+            if entry_limit * qty > max_allowed_cost:
+                qty = max(1, int(TARGET_ALLOCATION // entry_limit))
+            estimated_cost = entry_limit * qty
 
             if estimated_cost > max_allowed_cost:
                 print(
@@ -901,22 +1200,44 @@ else:
                 )
                 continue
 
-            if estimated_cost > available_budget:
+            projected_budget = available_budget + (
+                upgrade_incumbent["market_value"] if upgrade_incumbent else 0.0
+            )
+            if estimated_cost > projected_budget:
                 print(
-                    f"  [SKIP] {sym}: {qty} share(s) cost ${estimated_cost:.2f}, exceeding available budget (${available_budget:.2f})."
+                    f"  [SKIP] {sym}: {qty} share(s) cost ${estimated_cost:.2f}, exceeding projected budget (${projected_budget:.2f})."
                 )
                 continue
 
             tp = round(price * (1 + TAKE_PROFIT_PCT), 2)
             sl = round(price * (1 - STOP_LOSS_PCT), 2)
-            if tp <= price or sl >= price or sl <= 0:
-                print(f"  [SKIP] {sym}: Invalid bracket levels (price={price:.2f}, tp={tp}, sl={sl}).")
+            if tp <= entry_limit or sl >= price or sl <= 0:
+                print(
+                    f"  [SKIP] {sym}: Invalid bracket levels (price={price:.2f}, limit={entry_limit:.2f}, tp={tp}, sl={sl})."
+                )
                 continue
 
-            order = MarketOrderRequest(
+            if upgrade_incumbent is not None:
+                inc_sym = upgrade_incumbent["symbol"]
+                print(
+                    f"  [UPGRADE] Rotating {inc_sym} (rank {upgrade_incumbent['quant_rank']:.2f}) -> {sym} (Score {score}/10, rank {cand_rank:.2f}) in {ind}"
+                )
+                close_held_position(inc_sym, ind, f"Conviction upgrade to {sym} (Score {score}/10)")
+                audit_records = [r for r in audit_records if r["symbol"] != inc_sym]
+                open_orders = wait_for_sell_settlement({inc_sym})
+                open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+                available_budget = get_margin_budget(open_orders=open_orders)
+                if estimated_cost > available_budget:
+                    print(
+                        f"  [SKIP] {sym}: Post-swap budget (${available_budget:.2f}) below required ${estimated_cost:.2f}."
+                    )
+                    continue
+
+            order = LimitOrderRequest(
                 symbol=sym,
                 qty=qty,
                 side=OrderSide.BUY,
+                limit_price=entry_limit,
                 time_in_force=TimeInForce.GTC,
                 order_class=OrderClass.BRACKET,
                 take_profit=TakeProfitRequest(limit_price=tp),
@@ -925,10 +1246,11 @@ else:
 
             alpaca_client.submit_order(order_data=order)
             print(
-                f"  [BUY GTC] {sym} (Score {score}/10 | {qty} shares @ ~${price:.2f}) [TP: {tp} | SL: {sl}]"
+                f"  [BUY GTC] {sym} (Score {score}/10 | {qty} shares @ limit ${entry_limit:.2f}, live ~${price:.2f}) [TP: {tp} | SL: {sl}]"
             )
 
             held_symbols.add(sym)
+            bought_today_symbols.add(sym)
             industry_counts[ind] = industry_counts.get(ind, 0) + 1
             available_budget -= estimated_cost
             log_trade(
@@ -936,9 +1258,9 @@ else:
                 sym,
                 "BUY",
                 str(qty),
-                f"{price:.2f}",
+                f"{entry_limit:.2f}",
                 f"{score}/10",
-                f"GTC Bracket submitted. TP: {tp}, SL: {sl}",
+                f"GTC Bracket submitted. Limit: {entry_limit}, TP: {tp}, SL: {sl}",
             )
         except Exception as e:
             print(f"  [ERROR] Buying {sym}: {e}")

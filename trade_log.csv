@@ -45,3 +45,8 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-21 13:08:15,GEV,BUY,1,817.35,8/10,"GTC Bracket submitted. TP: 1021.69, SL: 694.75"
 2026-12-21 13:08:15,SCHW,BUY,11,93.90,7/10,"GTC Bracket submitted. TP: 117.38, SL: 79.81"
 2026-12-21 15:06:26,NFLX,BUY,16,63.24,8/10,"GTC Bracket submitted. Limit: 63.24, TP: 78.66, SL: 53.49"
+2026-12-22 09:59:33,CDNS,SELL,ALL,MKT,N/A,Below 50-day SMA trend fail
+2026-12-22 09:59:33,GEV,SELL,ALL,MKT,N/A,Below 50-day SMA trend fail
+2026-12-22 09:59:33,ISRG,BUY,2,435.87,8/10,"GTC Bracket submitted. Limit: 435.87, TP: 542.12, SL: 368.64"
+2026-12-22 09:59:33,CTAS,BUY,4,226.90,7/10,"GTC Bracket submitted. Limit: 226.9, TP: 282.21, SL: 191.9"
+2026-12-22 09:59:33,GD,BUY,3,379.12,7/10,"GTC Bracket submitted. Limit: 379.12, TP: 471.54, SL: 320.65"

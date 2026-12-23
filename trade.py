@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 import csv
 import io
 import os
@@ -60,13 +60,13 @@ NY_TZ = ZoneInfo("America/New_York")
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 4
 TARGET_ALLOCATION = 1000.0
-MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap max single-position cost at 1.5x target ($1500.00)
+MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap max single-position cost at 1.5x target allocation
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 ENTRY_LIMIT_SLIPPAGE_PCT = 0.005  # +0.5% marketable limit buffer to keep bracket legs aligned
 MAX_QUOTE_SPREAD_PCT = 0.02       # Ignore wide/stale quotes with >2% bid-ask spread
 MAX_LIVE_PRICE_DRIFT_PCT = 0.10   # Reject live quotes >10% away from reference price
-MAX_QUOTE_AGE_SECONDS = 300       # Ignore stale quotes/trades older than 5 minutes during session
+MAX_QUOTE_AGE_SECONDS = 300       # Ignore stale quotes/trades older than 5 minutes
 
 # Conviction Upgrade Controls (when an industry is already at MAX_STOCKS_PER_INDUSTRY)
 ENABLE_INDUSTRY_UPGRADES = True
@@ -87,8 +87,9 @@ CYCLICAL_MIN_FCF_MARGIN = 8.0     # Allows Energy/Materials with >=0% rev growth
 BUY_MAX_DIST_HIGH = 0.50
 SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
 MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking stays sharp
-MIN_CONVICTION_SCORE = 8          # 7 = good company with a real flaw (watch); >= 8 = actionable buy
-AI_REJECT_COOLDOWN_DAYS = 7       # Prevent daily re-rolling of borderline rejects
+MIN_CONVICTION_SCORE = 7          # 7 = good company with a noticeable blemish; 8–10 = clean opportunity
+SEVEN_SCORE_SIZE_MULTIPLIER = 0.5 # Half-size ($500) for 7/10s; set to 1.0 for full size
+AI_REJECT_COOLDOWN_DAYS = 7       # Prevent daily re-rolling of rejected stocks on headline noise
 INFO_FETCH_WORKERS = 5
 
 # Active free-tier models supporting 1M context, Thinking, and Structured Outputs
@@ -117,43 +118,43 @@ DUAL_CLASS_DROP = {"GOOG", "FOX", "NWSA", "UA", "BRK.A"}
 # ==========================================
 class CandidateEvaluation(BaseModel):
     symbol: str = Field(description="Exact ticker symbol from the candidate list")
-    moat_and_growth_score: int = Field(
+    growth_and_business_score: int = Field(
         ge=1,
         le=3,
-        description="1=commodity/slowing growth, 2=solid competitive position & durable growth, 3=wide moat & elite multi-year compounding",
+        description="1=slowing or weak positioning, 2=solid business & healthy growth, 3=standout growth runway and strong market position",
     )
-    cash_flow_balance_sheet_score: int = Field(
+    financial_health_score: int = Field(
         ge=0,
         le=3,
-        description="0 if negative FCF margin or risky/debt-inflated ROE; 1=weak/thin FCF; 2=healthy FCF & manageable debt; 3=high FCF conversion & fortress balance sheet",
+        description="Look at profit margins, ROE, operating/free cash flow, and debt together: 0=fragile/bloated debt or losing money, 1=mixed or noticeably flawed, 2=solid overall, 3=very profitable and financially clean",
     )
-    valuation_score: int = Field(
+    valuation_and_upside_score: int = Field(
         ge=0,
         le=2,
-        description="0=stretched valuation or forward P/E > trailing P/E without clear acceleration; 1=fair/reasonable; 2=attractively priced relative to growth & FCF",
+        description="0=overpriced for its growth, 1=fair price, 2=attractively priced with clear room to run",
     )
-    catalyst_technicals_score: int = Field(
+    setup_and_news_score: int = Field(
         ge=0,
         le=2,
-        description="0=imminent earnings gap risk (~7 days), RSI > 75 overextension, or noisy headlines only; 1=healthy trend/neutral news; 2=constructive setup + concrete fundamental catalyst",
+        description="0=overextended (RSI > 75), earnings within ~7 days, or bad news; 1=steady chart & routine news; 2=good entry timing with a real positive driver (strong earnings/guidance, buybacks, or large insider buying)",
     )
     pass_stock: bool = Field(
-        description="True ONLY if the sum of the 4 rubric scores >= 8, no unresolved material news/earnings red flags exist, and the company has no major structural flaw"
+        description="True if total rubric score >= 7 and there are no major unresolved red flags"
     )
     news_impact: str = Field(
-        description="1 sentence on whether recent headlines or upcoming earnings show a concrete catalyst, red flag, or routine noise"
+        description="1 plain-English sentence on what recent news or upcoming earnings actually mean"
     )
     bull_case: str = Field(
-        description="1 sentence on specific competitive advantage, FCF quality, or growth driver"
+        description="1 plain-English sentence on why this stock can grow capital"
     )
     bear_case: str = Field(
-        description="1 sentence on main valuation, balance sheet, FCF, overextension, or execution flaw"
+        description="1 plain-English sentence on the biggest real blemish or risk (no filler)"
     )
 
 
 class PortfolioJudgment(BaseModel):
     portfolio_summary: str = Field(
-        description="2 sentences summarizing overall cohort quality, common flaws (e.g., negative FCF or stretched multiples), and standout names"
+        description="2 plain-English sentences summarizing the candidates and which ones stand out"
     )
     evaluations: list[CandidateEvaluation] = Field(
         description="Evaluation for every candidate provided in the prompt"
@@ -171,6 +172,18 @@ def fmt_metric(val: float | None, suffix: str = "", decimals: int = 1) -> str:
     if val is None or pd.isna(val):
         return "N/A"
     return f"{val:.{decimals}f}{suffix}"
+
+
+def fmt_market_cap(val: float | None) -> str:
+    if val is None or pd.isna(val) or val <= 0:
+        return "N/A"
+    if val >= 1e12:
+        return f"${val / 1e12:.2f}T"
+    if val >= 1e9:
+        return f"${val / 1e9:.1f}B"
+    if val >= 1e6:
+        return f"${val / 1e6:.0f}M"
+    return f"${val:,.0f}"
 
 
 def to_yf_symbol(symbol: str) -> str:
@@ -191,7 +204,7 @@ def compute_quant_rank(
     growth_pct = max(rev * 100.0, 2.0)
     peg = pe / growth_pct
     peg_penalty = min(max(peg - 1.5, 0.0) * 0.05, 0.15)
-    # Neutral 100% D/E baseline when missing so missing-data tickers don't get a "zero-debt" boost
+    # Neutral 100% D/E baseline when missing so missing-data stocks don't get a "zero-debt" boost
     effective_dte = 100.0 if debt_to_equity is None else debt_to_equity
     return (
         rev
@@ -280,7 +293,7 @@ def load_today_trade_symbols(today_str: str) -> tuple[set[str], set[str]]:
         except Exception as e:
             print(f"  [WARN] Could not read today's trade log: {e}")
 
-    # Also catch bracket TP/SL sells or manual fills executed directly on Alpaca today
+    # Sync today's Alpaca fills so bracket SL/TP exits aren't immediately rebought
     try:
         ny_midnight = datetime.strptime(today_str, "%Y-%m-%d").replace(tzinfo=NY_TZ)
         after_utc_naive = ny_midnight.astimezone(timezone.utc).replace(tzinfo=None)
@@ -369,7 +382,7 @@ def prefetch_history(alpaca_symbols: list[str], period: str = "6mo") -> None:
             yf_sym = to_yf_symbol(alp_sym)
             if yf_sym not in _yf_hist_cache:
                 extracted = extract_ticker_history(batch_df, yf_sym, multi)
-                # Only cache non-empty frames so failed batch items still get an individual retry
+                # Only cache non-empty results so failed batch items still get an individual retry
                 if not extracted.empty:
                     _yf_hist_cache[yf_sym] = extracted
     except Exception as e:
@@ -649,7 +662,9 @@ def cancel_stale_buy_orders(orders: list) -> bool:
             sym = to_alpaca_symbol(o.symbol)
             try:
                 alpaca_client.cancel_order_by_id(o.id)
-                print(f"  [CANCEL_STALE] Canceled prior-day unfilled BUY order for {sym} (submitted {sub_et.strftime('%Y-%m-%d')}).")
+                print(
+                    f"  [CANCEL_STALE] Canceled prior-day unfilled BUY order for {sym} (submitted {sub_et.strftime('%Y-%m-%d')})."
+                )
                 canceled_any = True
             except Exception as e:
                 print(f"  [WARN] Could not cancel stale BUY order {o.id} ({sym}): {e}")
@@ -865,8 +880,7 @@ def wait_for_sell_settlement(symbols: set[str]) -> list:
             for o in latest_orders
         )
         live_pos_syms = {to_alpaca_symbol(p.symbol) for p in alpaca_client.get_all_positions()}
-        still_held = bool(symbols & live_pos_syms)
-        if not has_open_sell and not still_held:
+        if not has_open_sell and not (symbols & live_pos_syms):
             break
     return latest_orders
 
@@ -1014,8 +1028,10 @@ for symbol in watchlist:
 
         debt_to_equity = safe_float(info, "debtToEquity")
         fcf = safe_float(info, "freeCashflow")
+        ocf = safe_float(info, "operatingCashflow")
         total_rev = safe_float(info, "totalRevenue")
         fcf_margin = (fcf / total_rev * 100) if (fcf is not None and total_rev and total_rev > 0) else None
+        ocf_margin = (ocf / total_rev * 100) if (ocf is not None and total_rev and total_rev > 0) else None
 
         rev_passes = (rev >= BUY_MIN_REV_GROWTH) or (
             sector in {"Energy", "Basic Materials"}
@@ -1046,6 +1062,12 @@ for symbol in watchlist:
             )
             continue
 
+        earnings_growth = safe_float(info, "earningsGrowth")
+        gross_margin = safe_float(info, "grossMargins")
+        op_margin = safe_float(info, "operatingMargins")
+        market_cap = safe_float(info, "marketCap")
+        short_pct = safe_float(info, "shortPercentOfFloat")
+
         target_price = safe_float(info, "targetMeanPrice")
         analyst_upside = ((target_price / price - 1.0) * 100) if target_price else None
 
@@ -1066,14 +1088,20 @@ for symbol in watchlist:
                 "name": info.get("shortName", symbol),
                 "sector": sector,
                 "industry": industry,
+                "market_cap": market_cap,
                 "price": price,
                 "pe": pe,
                 "trailing_pe": trailing_pe,
                 "roe": roe,
                 "rev": rev,
+                "earnings_growth": earnings_growth,
+                "gross_margin": gross_margin,
+                "op_margin": op_margin,
                 "pm": pm,
                 "debt_to_equity": debt_to_equity,
                 "fcf_margin": fcf_margin,
+                "ocf_margin": ocf_margin,
+                "short_pct": short_pct,
                 "analyst_upside": analyst_upside,
                 "earnings_date": earnings_str,
                 "dist_from_high": dist_from_high,
@@ -1202,49 +1230,53 @@ if not pre_screened:
     print("No candidates passed the quantitative/technical pre-screen. Skipping Gemini evaluation.")
 else:
     SYSTEM_INSTRUCTION = (
-        "You are a skeptical institutional equity analyst scoring candidates strictly on standalone "
-        "intrinsic quality using a 4-part rubric (maximum 10 points). Never use generic filler phrases "
-        "such as 'high-conviction', 'industry leader', or 'strong fundamentals'. "
-        "A total score of 7/10 specifically means 'good company with a real flaw' (such as negative FCF, "
-        "elevated leverage, stretched valuation, or binary risk) and MUST NOT pass. "
-        "Only truly clean, top-tier businesses with solid FCF, reasonable valuation, and healthy setups "
-        "should reach 8–10. Treat routine single-bank analyst price-target or thematic notes as neutral noise."
+        "You are a practical stock analyst looking for strong opportunities to grow capital. "
+        "Score each candidate strictly on its own merits using the 4-part rubric (1 to 10 points). "
+        "Write in plain, everyday English—state facts and numbers simply without Wall Street jargon "
+        "or dramatic buzzwords. Look at the whole picture: growth, margins, ROE, cash flow, debt, "
+        "valuation, chart setup, and news. Do not nitpick normal things (like debt under ~100% D/E "
+        "when profitability is strong), and treat routine single-bank analyst notes as neutral noise "
+        "while counting large insider stock buys as positive. "
+        "If an otherwise good company has any noticeable blemish (stretched price, heavy cash burn, "
+        "high debt, cyclical/demand risk, slowing margins, or headline noise), keep its total at 7 at "
+        "best. Reserve 8–10 for clean opportunities with no major blemishes."
     )
 
     candidate_blocks = []
     for c in pre_screened:
+        eg_pct = c["earnings_growth"] * 100 if c["earnings_growth"] is not None else None
+        gm_pct = c["gross_margin"] * 100 if c["gross_margin"] is not None else None
+        om_pct = c["op_margin"] * 100 if c["op_margin"] is not None else None
         pm_pct = c["pm"] * 100 if c["pm"] is not None else None
+        si_pct = c["short_pct"] * 100 if c["short_pct"] is not None else None
         candidate_blocks.append(
             f"""### {c['name']} ({c['symbol']})
-- Sector / Industry: {c['sector']} / {c['industry']}
+- Sector / Industry: {c['sector']} / {c['industry']} | Market Cap: {fmt_market_cap(c['market_cap'])}
 - Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
-- Technicals: 20d Return: {c['ret_20d']:+.1f}% | Above 50-SMA: {c['pct_above_sma50']:+.1f}% | 14d RSI: {c['rsi_14']:.1f}
-- Valuation & Quality: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | ROE: {c['roe'] * 100:.1f}% | Rev Growth: {c['rev'] * 100:.1f}%
-- Margins & Balance Sheet: Profit Margin: {fmt_metric(pm_pct, '%')} | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')} | Analyst Target Upside: {fmt_metric(c['analyst_upside'], '%')}
+- Technicals: 20d Return: {c['ret_20d']:+.1f}% | Above 50-SMA: {c['pct_above_sma50']:+.1f}% | 14d RSI: {c['rsi_14']:.1f} | Short Float: {fmt_metric(si_pct, '%')}
+- Valuation & Growth: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | Rev Growth: {c['rev'] * 100:.1f}% | Earnings Growth: {fmt_metric(eg_pct, '%')} | Analyst Upside: {fmt_metric(c['analyst_upside'], '%')}
+- Margins & Health: Gross Margin: {fmt_metric(gm_pct, '%')} | Op Margin: {fmt_metric(om_pct, '%')} | Net Margin: {fmt_metric(pm_pct, '%')} | ROE: {c['roe'] * 100:.1f}% | Op Cash Flow Margin: {fmt_metric(c['ocf_margin'], '%')} | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')}
 - Business Overview: {c['summary']}
 - Recent Headlines:
 {c['news']}"""
         )
 
     holistic_prompt = f"""
-Evaluate this entire cohort of {len(pre_screened)} pre-screened stocks as of {today_str} strictly on standalone intrinsic merit.
-Do NOT consider portfolio diversification, unowned sector slots, or available cash—downstream code handles position sizing and sector limits.
+Score this cohort of {len(pre_screened)} pre-screened stocks as of {today_str} strictly on standalone quality and upside potential.
+Do NOT adjust scores for portfolio slots, sector counts, or cash budget—separate code handles sizing and limits.
 
-Scoring Rubric (Total = 1 to 10; Passing requires >= {MIN_CONVICTION_SCORE}):
-1. `moat_and_growth_score` (1–3): 1=weak/cyclical/slowing, 2=solid durable growth, 3=wide moat & elite multi-year compounding.
-2. `cash_flow_balance_sheet_score` (0–3):
-   - MUST be `0` if FCF Margin < 0% or Debt/Equity > 200% (or ROE is clearly debt-inflated).
-   - 1=thin/weak FCF (0–5%) or moderate leverage; 2=healthy FCF & clean balance sheet; 3=high FCF margin & fortress balance sheet.
-3. `valuation_score` (0–2):
-   - 0 if Forward P/E > Trailing P/E (unless clear earnings inflection is backed by cash flow) or valuation is stretched relative to growth.
-   - 1=fair; 2=attractive relative to growth & FCF yield.
-4. `catalyst_technicals_score` (0–2):
-   - 0 if RSI > 75, parabolic short-term run, imminent earnings within ~7 days, or headlines are just routine broker chatter.
-   - 1=healthy trend & clean news; 2=constructive entry + concrete fundamental catalyst (earnings/guidance raise, product launch, buyback).
+Rubric (Total = 1 to 10; Passing requires >= {MIN_CONVICTION_SCORE}):
+1. `growth_and_business_score` (1–3): 1=slowing or weak positioning, 2=solid business & growth, 3=standout growth runway & market position.
+2. `financial_health_score` (0–3): Judge margins, ROE, operating/free cash flow, and debt together. 0=weak/fragile finances, 1=mixed or clearly flawed, 2=solid overall, 3=high profitability & clean balance sheet.
+3. `valuation_and_upside_score` (0–2): 0=expensive for its growth, 1=fair price, 2=attractive price with room to appreciate.
+4. `setup_and_news_score` (0–2): 0=RSI > 75, earnings within ~7 days, or real headline trouble; 1=healthy trend & routine news; 2=good setup plus a concrete positive driver (earnings/guidance raise, buybacks, or large insider buying).
 
-Interpretation Standard:
-- Score 7/10 = "Good company with a real flaw" -> set `pass_stock=False`.
-- Only set `pass_stock=True` if total rubric score >= {MIN_CONVICTION_SCORE} and there are no unresolved material news/earnings red flags.
+Scoring Anchor:
+- 8–10: Clean growth opportunity across fundamentals, price, and timing.
+- 7: Good company with a noticeable blemish (any real flaw in valuation, cash flow/capex, debt, margins, cyclicality, or news)—keep blemished companies at 7 at best.
+- <= 6: Multiple flaws, weak risk/reward, or unresolved red flags.
+
+Set `pass_stock=True` if total score >= {MIN_CONVICTION_SCORE} and there are no unresolved red flags.
 
 Candidates:
 {chr(10).join(candidate_blocks)}
@@ -1268,26 +1300,20 @@ Candidates:
 
             cand = candidates_by_sym[sym]
             score = (
-                ev.moat_and_growth_score
-                + ev.cash_flow_balance_sheet_score
-                + ev.valuation_score
-                + ev.catalyst_technicals_score
+                ev.growth_and_business_score
+                + ev.financial_health_score
+                + ev.valuation_and_upside_score
+                + ev.setup_and_news_score
             )
-            # Hard guardrail: negative FCF caps score at 7 ("good company with a real flaw")
-            capped_note = ""
-            if cand["fcf_margin"] is not None and cand["fcf_margin"] < 0.0 and score > 7:
-                score = 7
-                capped_note = " [Capped at 7: Neg FCF]"
-
             passed = ev.pass_stock and score >= MIN_CONVICTION_SCORE
             rubric_str = (
-                f"Moat {ev.moat_and_growth_score}/3, "
-                f"CF/BS {ev.cash_flow_balance_sheet_score}/3, "
-                f"Val {ev.valuation_score}/2, "
-                f"Cat {ev.catalyst_technicals_score}/2"
+                f"Growth {ev.growth_and_business_score}/3, "
+                f"Fin {ev.financial_health_score}/3, "
+                f"Val {ev.valuation_and_upside_score}/2, "
+                f"Setup {ev.setup_and_news_score}/2"
             )
             notes = (
-                f"Rubric: {rubric_str}{capped_note} | "
+                f"Rubric: {rubric_str} | "
                 f"News: {ev.news_impact} | Bull: {ev.bull_case} | Bear: {ev.bear_case}"
             )
 
@@ -1304,7 +1330,8 @@ Candidates:
                         "notes": notes,
                     }
                 )
-                print(f"  [PASS] {sym} (Score {score}/10 | {rubric_str}) | {ev.bull_case}")
+                size_tag = " [Half Size]" if (score == 7 and SEVEN_SCORE_SIZE_MULTIPLIER < 1.0) else ""
+                print(f"  [PASS]{size_tag} {sym} (Score {score}/10 | {rubric_str}) | {ev.bull_case}")
                 log_screen(
                     current_time,
                     sym,
@@ -1315,8 +1342,7 @@ Candidates:
                     notes,
                 )
             else:
-                tag = "FLAWED_7" if score == 7 else "REJECT"
-                print(f"  [{tag}] {sym} (Score {score}/10 | {rubric_str}) | {ev.bear_case}")
+                print(f"  [REJECT] {sym} (Score {score}/10 | {rubric_str}) | {ev.bear_case}")
                 log_screen(
                     current_time,
                     sym,
@@ -1378,8 +1404,6 @@ if not clock.is_open:
         f"Market closed; next open at {clock.next_open}",
     )
 else:
-    max_allowed_cost = TARGET_ALLOCATION * MAX_ALLOCATION_MULTIPLIER
-
     for candidate in qualified_candidates:
         sym = candidate["symbol"]
         ind = candidate["industry"]
@@ -1401,9 +1425,12 @@ else:
                 print(f"  [SKIP] {sym}: Industry cap ({MAX_STOCKS_PER_INDUSTRY}) reached for {ind}.")
                 continue
 
-        if upgrade_incumbent is None and available_budget < TARGET_ALLOCATION:
+        alloc_target = TARGET_ALLOCATION * (SEVEN_SCORE_SIZE_MULTIPLIER if score == 7 else 1.0)
+        max_allowed_cost = alloc_target * MAX_ALLOCATION_MULTIPLIER
+
+        if upgrade_incumbent is None and available_budget < alloc_target:
             print(
-                f"  [SKIP] {sym}: Remaining budget (${available_budget:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
+                f"  [SKIP] {sym}: Remaining budget (${available_budget:.2f}) is below target allocation (${alloc_target:.2f})."
             )
             continue
 
@@ -1420,9 +1447,9 @@ else:
                 )
                 continue
 
-            qty = max(1, int(round(TARGET_ALLOCATION / price)))
+            qty = max(1, int(round(alloc_target / price)))
             if entry_limit * qty > max_allowed_cost:
-                qty = max(1, int(TARGET_ALLOCATION // entry_limit))
+                qty = max(1, int(alloc_target // entry_limit))
             estimated_cost = entry_limit * qty
 
             projected_budget = available_budget + (

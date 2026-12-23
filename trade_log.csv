@@ -50,3 +50,6 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-22 09:59:33,ISRG,BUY,2,435.87,8/10,"GTC Bracket submitted. Limit: 435.87, TP: 542.12, SL: 368.64"
 2026-12-22 09:59:33,CTAS,BUY,4,226.90,7/10,"GTC Bracket submitted. Limit: 226.9, TP: 282.21, SL: 191.9"
 2026-12-22 09:59:33,GD,BUY,3,379.12,7/10,"GTC Bracket submitted. Limit: 379.12, TP: 471.54, SL: 320.65"
+2026-12-23 11:57:28,PLTR,BUY,5,208.69,7/10,"GTC Bracket submitted. Limit: 208.69, TP: 259.56, SL: 176.5"
+2026-12-23 11:57:28,ADP,BUY,3,316.95,7/10,"GTC Bracket submitted. Limit: 316.95, TP: 394.21, SL: 268.06"
+2026-12-23 11:57:28,AMZN,BUY,4,272.22,7/10,"GTC Bracket submitted. Limit: 272.22, TP: 338.59, SL: 230.24"

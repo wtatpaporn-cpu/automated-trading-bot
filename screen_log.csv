@@ -2583,3 +2583,143 @@ Timestamp,Ticker,Forward P/E,ROE (%),Score,Decision,Notes
 2026-12-23 09:59:27,WMT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
 2026-12-23 09:59:27,XOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
 2026-12-23 09:59:27,BATCH_AI,N/A,N/A,N/A,ERROR,Gemini batch call failed across fallbacks
+2026-12-23 11:57:28,AAPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ABBV,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,ACN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ADBE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ADI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ADSK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,AEP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ALAB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ALNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,AMAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,AMD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,AMT,28.82,33.0%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,ARM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ASML,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,AXON,45.27,7.6%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,AXP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BKNG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BKR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BLK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BMY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,BNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,C,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CDNS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CMCSA,7.66,11.4%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,COF,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,COP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CRM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CRWD,154.43,2.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,CRWV,-32.58,-63.9%,N/A,REJECTED,Too Far From 52w High (61.7%)
+2026-12-23 11:57:28,CSX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CVS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,CVX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,DASH,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,DDOG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,DE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,DELL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,DXCM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,EXC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,FANG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,FAST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,FDX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,GEV,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,GILD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,GM,6.13,6.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,GOOGL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,GS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,HD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,HON,23.16,44.4%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,HONA,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,INTC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,INTU,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,JNJ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,JPM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,KDP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,KLAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,KO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,LIN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,LITE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,LLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,LOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,LRCX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MAR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MCD,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,MCHP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MDLZ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MDT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MELI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MMM,18.65,73.0%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,MNST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MO,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,MRK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MRNA,-58.33,-34.5%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,MRVL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MSFT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MSTR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,MU,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,NBIS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,NEE,19.09,14.1%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,NOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,NVDA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ODFL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ORCL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ORLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,PANW,101.02,2.4%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,PAYX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,PDD,7.14,21.3%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,PFE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,PM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,PYPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,QCOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,RKLB,785.35,-6.4%,N/A,REJECTED,Too Far From 52w High (62.8%)
+2026-12-23 11:57:28,ROP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,ROST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,SBUX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,SNDK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,SNPS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,SPCX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 11:57:28,TER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,TRI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,TSLA,181.46,3.8%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,TTWO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,UBER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,UNH,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,UNP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,USB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,VRTX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,VZ,9.58,15.8%,N/A,REJECTED,Failed Fundamental Pre-Screen
+2026-12-23 11:57:28,WDAY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,WDC,8.92,129.6%,N/A,REJECTED,Too Far From 52w High (55.7%)
+2026-12-23 11:57:28,WFC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,WMT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,XOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 11:57:28,PLTR,81.57,40.9%,7/10,AI_PASS,"News: Recent headlines reflect polarizing momentum commentary pairing JPMorgan 2027 optimism with short-seller valuation pushback and ARK trimming, while February 1 earnings carry no imminent gap risk. | Bull: Near-doubling revenue (95.9% growth) paired with a 50.3% net margin, 36.4% FCF margin, and 2.0% debt/equity adds unowned defense-and-enterprise software exposure with unmatched unit economics in the cohort. | Bear: An 81.6x forward P/E after a 30.3% 20-day surge (15.0% above its 50-SMA and RSI 69.1) leaves virtually no valuation cushion against even modest bookings deceleration."
+2026-12-23 11:57:28,FTNT,51.21,153.1%,5/10,AI_REJECT,"News: Cybersecurity sector enthusiasm pushed ETF peers to records while commentary explicitly warns against chasing Fortinet at a 52-week high, with earnings distant on February 4. | Bull: Proprietary FortiASIC hardware integrated with FortiOS underpins a 31.6% FCF margin, 29.0% net margin, and manageable 24.9% debt/equity alongside 20.5% top-line growth. | Bear: A parabolic 52.4% 20-day run leaving shares 28.5% above the 50-SMA, at RSI 72.0, and 22.7% above consensus analyst targets makes the 51.2x forward P/E entry severely overextended."
+2026-12-23 11:57:28,SHOP,71.93,16.8%,5/10,AI_REJECT,News: Headlines are routine tangential noise covering ARK flows and peer rallies with no company-specific catalyst or imminent earnings risk before February 10. | Bull: Multi-channel merchant lock-in drives 31.6% revenue growth on a nearly debt-free balance sheet (1.5% debt/equity) and opens missing application-software exposure. | Bear: Paying 71.9x forward earnings for an 11.6% FCF margin business after a 32.1% 20-day jump (RSI 69.0) is inferior to PLTR on both margin conversion and growth.
+2026-12-23 11:57:28,ADP,23.33,78.9%,7/10,AI_PASS,"News: Coverage notes steady dividend growth, record bookings, and an AI platform push following a 45% six-month climb, with routine January 27 earnings well outside the seven-day risk window. | Bull: Mission-critical payroll and HCM switching costs generate a 29.0% FCF margin and 20.3% net margin at a reasonable 23.3x forward P/E and calm RSI of 57.3, diversifying the portfolio into application software. | Bear: Debt/equity of 109.8% materially inflates the 78.9% headline ROE, while 6.1% revenue growth and -0.4% consensus target upside cap near-term rerating potential."
+2026-12-23 11:57:28,GE,37.85,50.2%,5/10,AI_REJECT,"News: An EVA Air widebody order is overshadowed by DZ Bank's fresh December 22 downgrade to Sell ($295 target) and valuation warnings, though January 21 earnings are still four weeks away. | Bull: Recurring jet-engine aftermarket services fuel 15.9% revenue growth and a 17.3% profit margin backed by durable commercial airframe demand. | Bear: A 37.8x forward P/E with only a 12.0% FCF margin and 116.0% debt/equity inflating ROE to 50.2% compares unfavorably given existing Aerospace & Defense exposure via GD."
+2026-12-23 11:57:28,COST,41.76,36.0%,6/10,AI_REJECT,"News: Confirming a 90% global renewal rate and returning most of $489 million in tariff refunds to shoppers reinforces member retention with no near-term earnings risk ahead of March 4. | Bull: Membership-driven pricing discipline supports 12.6% revenue growth, a modest 35.6% debt/equity ratio, and a calm technical entry (RSI 49.8, -2.0% 20-day return) in Consumer Defensive. | Bear: A 41.8x forward P/E for a warehouse retailer earning a 3.1% net margin and 6.3% FCF margin leaves minimal upside relative to higher-margin cash compounders."
+2026-12-23 11:57:28,CEG,20.84,18.3%,5/10,AI_REJECT,"News: Grid shortage headlines tied to AI power demand spurred a 15% weekly rebound across independent power producers, with February 24 earnings posing no immediate gap threat. | Bull: Scarcity value across 31.7 GW of largely carbon-free nuclear and baseload generation drove 45.4% revenue growth and supports 19.9% consensus upside at 20.8x forward earnings. | Bear: A deeply negative -15.7% FCF margin and 70.8% debt/equity leave cash returns strained during a capital-intensive buildout, especially after chasing a 10.8% 20-day bounce."
+2026-12-23 11:57:28,LMT,18.66,80.2%,5/10,AI_REJECT,"News: Headlines are dominated by routine dividend commentary while SpaceX's first full Starship double catch underscores long-term disruption pressure on legacy space primes; earnings are on January 26. | Bull: An 18.7x forward P/E, 11.3% revenue growth, and multi-year defense backlogs provide relatively defensive earnings visibility compared to peers. | Bear: Heavy leverage (203.7% debt/equity) severely distorts the 80.2% ROE, FCF margin is thin at 7.1%, and GD already fills the portfolio's Aerospace & Defense allocation."
+2026-12-23 11:57:28,PCAR,15.45,13.7%,6/10,AI_REJECT,"News: A mid-2027 axle joint venture with Dana adds incremental vertical integration alongside value-oriented commentary, with earnings safely out on February 2. | Bull: Trading 23.9% off its 52-week high at 15.4x forward earnings with 19.0% revenue growth, RSI 52.1, and 18.9% target upside offers diversified cyclical value. | Bear: A weak 6.0% FCF margin, 72.2% debt/equity, and heavy-truck cyclicality create downside earnings risk if sticky 3.8% inflation keeps Fed policy restrictive."
+2026-12-23 11:57:28,ABT,18.07,9.1%,6/10,AI_REJECT,"News: Institutional buying is tempered by headlines citing a pricey acquisition drag and Medtronic-backed startup competition in mitral valve repair ahead of January 28 earnings. | Bull: Diversified medical devices and diagnostics drive 14.5% revenue growth, a 12.6% FCF margin, and 11.3% target upside at 18.1x forward earnings without technical overextension (RSI 55.4). | Bear: Subpar 9.1% ROE, a wide gap between trailing (39.8x) and forward (18.1x) P/E, and existing ownership of five healthcare names across the portfolio limit incremental allocation value."
+2026-12-23 11:57:28,AMGN,18.71,78.4%,5/10,AI_REJECT,"News: A $7.1 billion siRNA discovery partnership with Souffle expands pipeline optionality mostly via future milestones, with February 2 earnings carrying no imminent gap risk. | Bull: Commercial therapeutics support a 24.1% net margin, 19.0% FCF margin, and unextended chart (RSI 52.9) at 18.7x forward earnings. | Bear: Debt/equity of 376.3% is the worst in the cohort and artificially inflates ROE to 78.4%, amplifying refinancing sensitivity while shares trade 5.4% above analyst targets."
+2026-12-23 11:57:28,DIS,15.71,9.1%,5/10,AI_REJECT,"News: Avengers: Doomsday hitting $1 billion in six days alongside a Needham upgrade to $160 creates upbeat short-term sentiment without near-term earnings risk before February 1. | Bull: Live sports rights, parks, and theatrical franchises fuel 15.5% revenue growth at a modest 15.7x forward P/E and 40.3% debt/equity. | Bear: Sitting 0.2% from its 52-week high at RSI 70.1 (+13.2% in 20 days) with a weak 7.3% FCF margin, 9.1% ROE, and only 2.5% target upside makes entry unattractive alongside existing NFLX exposure."
+2026-12-23 11:57:28,AMZN,24.76,27.4%,7/10,AI_PASS,"News: Citi flagging 2027 agentic AI monetization outweighs political noise from New York City officials, while February 4 earnings are more than six weeks away. | Bull: AWS, advertising, and retail logistics deliver 16.9% net margins, 27.4% ROE on 49.7% debt/equity, and 20.9% analyst upside at 24.8x forward earnings, filling an unowned Internet Retail and cloud slot. | Bear: A negative -4.4% FCF margin from heavy capital intensity and a forward P/E (24.8x) above trailing P/E (21.9x) warrant clear valuation discipline and cap conviction."
+2026-12-23 11:57:28,GEHC,14.40,20.0%,6/10,AI_REJECT,"News: FDA 510(k) clearance for the Carestation 850 anesthesia system offers an incremental workflow catalyst with routine February 3 earnings well out. | Bull: Imaging and diagnostic equipment franchises deliver a 20.0% ROE at the cohort's lowest medical-device valuation (14.4x forward P/E), RSI 49.1, and 13.8% target upside. | Bear: Modest 7.2% growth, an 8.5% FCF margin, 87.7% debt/equity, and heavy existing healthcare representation in the portfolio keep it outclassed by higher-margin selections."
+2026-12-23 11:57:28,IBM,21.05,34.8%,5/10,AI_REJECT,"News: Headlines lean heavily on television pundit endorsements and macro AI token-price commentary rather than new company fundamentals ahead of January 27 earnings. | Bull: Enterprise software and consulting support a respectable 17.7% FCF margin and 16.0% profit margin at 21.1x forward earnings. | Bear: Anemic 4.7% revenue growth, 185.4% debt/equity inflating ROE to 34.8%, and a 19.8% 20-day rally pushing price above analyst targets (-1.0% upside) erode risk/reward."
+2026-12-23 11:57:28,RTX,25.71,12.8%,6/10,AI_REJECT,"News: A $1.9 billion European Patriot missile-defense contract reinforces multi-year backlog visibility with earnings far off on January 26. | Bull: Owning the cleanest balance sheet among defense peers (54.8% debt/equity), RTX delivers 11.1% revenue growth and 9.5% analyst upside without technical overextension. | Bear: A 25.7x forward P/E looks full for an 8.6% FCF margin and 12.8% ROE, especially with Aerospace & Defense already covered by GD."
+2026-12-23 11:57:28,PEP,16.31,52.2%,5/10,AI_REJECT,"News: Coverage consists of generic dividend features and unrelated competitor news, offering no operational catalyst ahead of February 10 earnings. | Bull: Beverage and snack distribution yields steady 11.1% net margins at 16.3x forward earnings and neutral RSI 54.0 for Consumer Defensive diversification. | Bear: Leverage of 230.7% debt/equity heavily inflates the 52.2% ROE, while 5.6% revenue growth, 9.2% FCF margin, and 1.4% target upside offer muted total-return appeal."
+2026-12-23 11:57:28,UPS,14.01,28.6%,4/10,AI_REJECT,"News: Newly awarded Hong Kong air traffic rights are offset by large capital commitments for 20 Boeing 777 freighters ahead of January 26 earnings. | Bull: An integrated parcel network trades at a depressed 14.0x forward P/E with neutral RSI 56.9 and incremental Asian lane capacity. | Bear: Thin 4.8% net and 6.9% FCF margins collide with 203.1% debt/equity inflating ROE to 28.6%, while multi-year aircraft capex threatens free cash generation."
+2026-12-23 11:57:28,T,9.31,11.6%,4/10,AI_REJECT,"News: Satellite-connectivity joint venture mentions with AST SpaceMobile are minor long-dated noise with no imminent earnings risk before January 27. | Bull: Wireless and fiber cash flows price at just 9.3x forward earnings with 13.8% target upside. | Bear: Slow 5.3% revenue growth, 144.8% debt/equity, a 9.3% FCF margin, and a stretched RSI of 69.3 look unattractive when TMUS already fills the portfolio's telecom slot."
+2026-12-23 11:57:28,CCEP,20.80,23.5%,4/10,AI_REJECT,"News: A non-binding letter of intent to take over Carlsberg's Nordic Coca-Cola bottling rights does not materialize until 2029, leaving February 18 earnings routine. | Bull: Exclusive European bottling franchises deliver stable cash collection with flat recent price action (RSI 46.7) and low volatility. | Bear: Cohort-low 4.4% revenue growth, a weak 7.4% FCF margin, and 139.1% debt/equity are poorly compensated at 20.8x forward earnings with just 2.0% target upside."
+2026-12-23 11:57:28,FER,43.47,11.6%,3/10,AI_REJECT,"News: Commentary flags stretched valuation following a 154% five-year run while broader European utility notes carry limited direct impact ahead of February 24 earnings. | Bull: Long-duration toll road and airport concessions provide inflation-linked cash flows and moderate 8.6% consensus target upside. | Bear: Paying 43.5x forward earnings (higher than its 34.0x trailing P/E) for 5.2% growth, a 6.1% net margin, 9.0% FCF margin, and 144.1% debt/equity is a severe valuation mismatch."
+2026-12-23 11:57:28,SO,18.84,11.9%,4/10,AI_REJECT,"News: News flow is limited to routine dividend yield calculations and sector commentary noting XLU sits 10% below highs, with earnings scheduled for February 25. | Bull: Regulated southeastern electric service delivered 13.0% revenue growth alongside a 16.0% net margin and muted RSI of 51.9. | Bear: A negative -16.3% FCF margin paired with 168.5% debt/equity creates persistent external financing risk under higher interest rates."
+2026-12-23 11:57:28,DUK,17.79,10.1%,3/10,AI_REJECT,"News: Coverage consists of indirect utility peer notes and AI power-demand mentions without a company-specific catalyst prior to February 9 earnings. | Bull: Regulated electric and gas distribution in the Southeast and Midwest underpins a 16.2% net margin at 17.8x forward earnings and neutral RSI 50.4. | Bear: A negative -18.1% FCF margin, 163.0% debt/equity, sluggish 6.6% growth, and 10.1% ROE trail almost every non-utility option in the cohort."
+2026-12-23 11:57:28,XEL,17.33,11.4%,2/10,AI_REJECT,"News: Headlines explicitly highlight ongoing wildfire lawsuit exposure as a key legal overhang relative to utility peers, even with February 4 earnings several weeks away. | Bull: Clean-energy transition assets and regulated data-center rate-base growth drive 14.7% consensus target upside at 17.3x forward earnings. | Bear: A cohort-worst -56.1% FCF margin combined with 167.7% debt/equity, 6.6% revenue growth, and unresolved wildfire liability makes capital preservation impossible to underwrite."

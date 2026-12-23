@@ -80,12 +80,15 @@ MIN_REGT_BP_PCT = 0.25            # Keep >= 25% of equity as unused Reg-T buying
 MIN_EQUITY_FOR_MARGIN = 2500.0    # Safety floor below which margin turns off
 
 # Screening & AI Controls
-BUY_MAX_FORWARD_PE = 90.0
+HISTORY_PERIOD = "1y"             # 1 year provides 200+ trading days for 200-SMA checks
+BUY_MAX_BELOW_SMA50_PCT = 0.10    # Allow up to 10% below 50-SMA if still above 200-SMA
+BUY_MAX_FORWARD_PE = 60.0
 BUY_MIN_ROE = 0.08
-BUY_MIN_REV_GROWTH = 0.04         # 4% floor lets mature compounders (AAPL, MSFT, COST) pass
+BUY_MIN_REV_GROWTH = 0.06         # 6% floor trims stagnant 4-5% legacy growers
+BUY_MIN_EARNINGS_GROWTH = -0.20   # Filter >20% earnings drops unless Fwd P/E signals a sharp turnaround
 CYCLICAL_MIN_FCF_MARGIN = 8.0     # Allows Energy/Materials with >=0% rev growth & >=8% FCF margin
 BUY_MAX_DIST_HIGH = 0.50
-SELL_MIN_REV_GROWTH = 0.02        # Exit only if growth stalls near zero/negative
+SELL_MIN_REV_GROWTH = 0.02        # Exit held positions if growth stalls near zero/negative
 MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking stays sharp
 MIN_CONVICTION_SCORE = 7          # 7 = good company with a noticeable blemish; 8–10 = clean opportunity
 SEVEN_SCORE_SIZE_MULTIPLIER = 0.5 # Half-size ($500) for 7/10s; set to 1.0 for full size
@@ -174,6 +177,12 @@ def fmt_metric(val: float | None, suffix: str = "", decimals: int = 1) -> str:
     return f"{val:.{decimals}f}{suffix}"
 
 
+def fmt_signed_pct(val: float | None, decimals: int = 1) -> str:
+    if val is None or pd.isna(val):
+        return "N/A"
+    return f"{val:+.{decimals}f}%"
+
+
 def fmt_market_cap(val: float | None) -> str:
     if val is None or pd.isna(val) or val <= 0:
         return "N/A"
@@ -192,6 +201,23 @@ def to_yf_symbol(symbol: str) -> str:
 
 def to_alpaca_symbol(symbol: str) -> str:
     return symbol.strip().upper().replace("-", ".")
+
+
+def passes_entry_trend(df_h: pd.DataFrame) -> bool:
+    """True if above 50-SMA, or above 200-SMA and within BUY_MAX_BELOW_SMA50_PCT of 50-SMA."""
+    if df_h.empty or len(df_h) < 50:
+        return False
+    px = float(df_h["Close"].iloc[-1])
+    if px <= 0:
+        return False
+    sma50 = float(df_h["Close"].rolling(50).mean().iloc[-1])
+    if px > sma50:
+        return True
+    if len(df_h) >= 200:
+        sma200 = float(df_h["Close"].rolling(200).mean().iloc[-1])
+        dist_below_sma50 = (sma50 - px) / sma50
+        return px > sma200 and dist_below_sma50 <= BUY_MAX_BELOW_SMA50_PCT
+    return False
 
 
 def compute_quant_rank(
@@ -364,7 +390,7 @@ def extract_ticker_history(batch_df: pd.DataFrame, yf_sym: str, multi: bool) -> 
     return sub.dropna(subset=["Close"]) if "Close" in sub.columns else pd.DataFrame()
 
 
-def prefetch_history(alpaca_symbols: list[str], period: str = "6mo") -> None:
+def prefetch_history(alpaca_symbols: list[str], period: str = HISTORY_PERIOD) -> None:
     yf_syms = [to_yf_symbol(s) for s in alpaca_symbols if to_yf_symbol(s) not in _yf_hist_cache]
     if not yf_syms:
         return
@@ -428,7 +454,7 @@ def get_stock_info(alpaca_symbol: str) -> tuple[yf.Ticker, dict]:
     return _yf_info_cache[yf_sym]
 
 
-def get_stock_history(alpaca_symbol: str, period: str = "6mo") -> pd.DataFrame:
+def get_stock_history(alpaca_symbol: str, period: str = HISTORY_PERIOD) -> pd.DataFrame:
     yf_sym = to_yf_symbol(alpaca_symbol)
     if yf_sym not in _yf_hist_cache:
         ticker_obj = _yf_info_cache[yf_sym][0] if yf_sym in _yf_info_cache else yf.Ticker(yf_sym)
@@ -685,11 +711,11 @@ held_positions_map = {to_alpaca_symbol(p.symbol): p for p in positions}
 held_symbols = set(held_positions_map.keys())
 open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
 
-print("Downloading 6-month price history for watchlist and held positions...")
-prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period="6mo")
+print("Downloading 1-year price history for watchlist and held positions...")
+prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period=HISTORY_PERIOD)
 
-# Prefetch Yahoo info for held positions + eligible watchlist stocks above their 50-day SMA
-above_sma_watchlist: list[str] = []
+# Prefetch Yahoo info for held positions + trend-eligible watchlist stocks
+trend_watchlist: list[str] = []
 for symbol in watchlist:
     if (
         symbol in held_symbols
@@ -698,15 +724,12 @@ for symbol in watchlist:
         or symbol in ai_cooldown_symbols
     ):
         continue
-    df_h = get_stock_history(symbol, period="6mo")
-    if not df_h.empty and len(df_h) >= 50:
-        px = float(df_h["Close"].iloc[-1])
-        sma50 = float(df_h["Close"].rolling(50).mean().iloc[-1])
-        if px > 0 and px > sma50:
-            above_sma_watchlist.append(symbol)
+    df_h = get_stock_history(symbol, period=HISTORY_PERIOD)
+    if passes_entry_trend(df_h):
+        trend_watchlist.append(symbol)
 
-info_targets = list(dict.fromkeys(list(held_symbols) + above_sma_watchlist))
-print(f"Fetching fundamentals in parallel for {len(info_targets)} held/uptrending symbols...")
+info_targets = list(dict.fromkeys(list(held_symbols) + trend_watchlist))
+print(f"Fetching fundamentals in parallel for {len(info_targets)} held/trend-eligible symbols...")
 prefetch_info(info_targets, max_workers=INFO_FETCH_WORKERS)
 
 industry_counts: dict[str, int] = {}
@@ -715,7 +738,7 @@ audit_records: list[dict] = []
 for sym, p in held_positions_map.items():
     try:
         _, info = get_stock_info(sym)
-        df_p = get_stock_history(sym, period="6mo")
+        df_p = get_stock_history(sym, period=HISTORY_PERIOD)
 
         ind = info.get("industry") or "Unknown"
         rev = safe_float(info, "revenueGrowth")
@@ -730,11 +753,22 @@ for sym, p in held_positions_map.items():
         if rev is not None and roe is not None and pe is not None and pe > 0:
             q_rank = compute_quant_rank(rev, roe, fcf_margin, debt_to_equity, pe)
 
-        if not df_p.empty and len(df_p) >= 50:
-            uptrend = float(df_p["Close"].iloc[-1]) > float(df_p["Close"].rolling(50).mean().iloc[-1])
+        # Hold as long as price stays above either 50-SMA or 200-SMA (avoids false exits on 1-3% dips)
+        if not df_p.empty and len(df_p) >= 200:
+            px_p = float(df_p["Close"].iloc[-1])
+            sma50_p = float(df_p["Close"].rolling(50).mean().iloc[-1])
+            sma200_p = float(df_p["Close"].rolling(200).mean().iloc[-1])
+            uptrend = (px_p > sma50_p) or (px_p > sma200_p)
+            trend_fail_reason = "Below both 50-day and 200-day SMA"
+        elif not df_p.empty and len(df_p) >= 50:
+            px_p = float(df_p["Close"].iloc[-1])
+            sma50_p = float(df_p["Close"].rolling(50).mean().iloc[-1])
+            uptrend = px_p > sma50_p
+            trend_fail_reason = "Below 50-day SMA (<200 bars history)"
         else:
             print(f"  [WARN] Insufficient history (<50 bars) for held position {sym}; skipping trend sell check.")
             uptrend = True
+            trend_fail_reason = ""
 
         rev_ok = True if rev is None else (rev >= SELL_MIN_REV_GROWTH)
         if rev is None:
@@ -747,6 +781,7 @@ for sym, p in held_positions_map.items():
                 "rev": rev,
                 "rev_ok": rev_ok,
                 "uptrend": uptrend,
+                "trend_fail_reason": trend_fail_reason,
                 "quant_rank": q_rank,
                 "market_value": float(p.market_value),
                 "avg_entry": float(p.avg_entry_price),
@@ -897,7 +932,7 @@ else:
             continue
         if not (rec["rev_ok"] and rec["uptrend"]):
             try:
-                reason = "Revenue growth audit fail" if not rec["rev_ok"] else "Below 50-day SMA trend fail"
+                reason = "Revenue growth audit fail" if not rec["rev_ok"] else rec["trend_fail_reason"]
                 close_held_position(rec["symbol"], rec["industry"], reason)
                 sold_this_run.add(rec["symbol"])
             except Exception as e:
@@ -968,22 +1003,24 @@ for symbol in watchlist:
         continue
 
     try:
-        df_hist = get_stock_history(symbol, period="6mo")
+        df_hist = get_stock_history(symbol, period=HISTORY_PERIOD)
         if df_hist.empty or len(df_hist) < 50:
             log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Insufficient Price History (<50 bars)")
             continue
 
+        if not passes_entry_trend(df_hist):
+            log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Below 50-Day & 200-Day Trend Gate")
+            continue
+
         price = float(df_hist["Close"].iloc[-1])
         sma50 = float(df_hist["Close"].rolling(50).mean().iloc[-1])
-
-        if price <= 0 or price <= sma50:
-            log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Below 50-Day SMA")
-            continue
+        sma200 = float(df_hist["Close"].rolling(200).mean().iloc[-1]) if len(df_hist) >= 200 else None
 
         # Momentum / overextension metrics (Wilder 14-day RSI)
         base_20d = float(df_hist["Close"].iloc[-21])
         ret_20d = ((price / base_20d - 1.0) * 100) if base_20d > 0 else 0.0
         pct_above_sma50 = (price / sma50 - 1.0) * 100
+        pct_above_sma200 = ((price / sma200 - 1.0) * 100) if sma200 else None
 
         delta = df_hist["Close"].diff()
         avg_gain = delta.clip(lower=0).ewm(alpha=1 / 14, min_periods=14, adjust=False).mean()
@@ -1005,6 +1042,7 @@ for symbol in watchlist:
         high = safe_float(info, "fiftyTwoWeekHigh")
         rev = safe_float(info, "revenueGrowth")
         pm = safe_float(info, "profitMargins")
+        earnings_growth = safe_float(info, "earningsGrowth")
 
         if pe is None or roe is None or high is None or rev is None or high <= 0:
             log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Missing Fundamental Data")
@@ -1040,6 +1078,18 @@ for symbol in watchlist:
             and fcf_margin >= CYCLICAL_MIN_FCF_MARGIN
         )
 
+        # Allow sharp earnings drops only when forward P/E signals a strong rebound
+        turnaround_exempt = (
+            trailing_pe is not None
+            and trailing_pe > 0
+            and 0 < pe <= trailing_pe * 0.75
+        )
+        earnings_ok = (
+            earnings_growth is None
+            or earnings_growth >= BUY_MIN_EARNINGS_GROWTH
+            or turnaround_exempt
+        )
+
         fail_reasons = []
         if not (0 < pe <= BUY_MAX_FORWARD_PE):
             fail_reasons.append(f"Forward P/E={pe:.1f}")
@@ -1047,6 +1097,8 @@ for symbol in watchlist:
             fail_reasons.append(f"ROE={roe * 100:.1f}%")
         if not rev_passes:
             fail_reasons.append(f"RevGrowth={rev * 100:.1f}%")
+        if not earnings_ok:
+            fail_reasons.append(f"EarnGrowth={earnings_growth * 100:.1f}%")
         if pm is not None and pm <= -0.10:
             fail_reasons.append(f"ProfitMargin={pm * 100:.1f}%")
 
@@ -1062,7 +1114,6 @@ for symbol in watchlist:
             )
             continue
 
-        earnings_growth = safe_float(info, "earningsGrowth")
         gross_margin = safe_float(info, "grossMargins")
         op_margin = safe_float(info, "operatingMargins")
         market_cap = safe_float(info, "marketCap")
@@ -1107,6 +1158,7 @@ for symbol in watchlist:
                 "dist_from_high": dist_from_high,
                 "ret_20d": ret_20d,
                 "pct_above_sma50": pct_above_sma50,
+                "pct_above_sma200": pct_above_sma200,
                 "rsi_14": rsi_14,
                 "quant_rank": quant_rank,
                 "summary": summary,
@@ -1234,9 +1286,11 @@ else:
         "Score each candidate strictly on its own merits using the 4-part rubric (1 to 10 points). "
         "Write in plain, everyday English—state facts and numbers simply without Wall Street jargon "
         "or dramatic buzzwords. Look at the whole picture: growth, margins, ROE, cash flow, debt, "
-        "valuation, chart setup, and news. Do not nitpick normal things (like debt under ~100% D/E "
-        "when profitability is strong), and treat routine single-bank analyst notes as neutral noise "
-        "while counting large insider stock buys as positive. "
+        "valuation, chart setup (including both 50-day and 200-day SMAs), and news. "
+        "A stock slightly below its 50-day SMA while comfortably above its 200-day SMA may simply be "
+        "a healthy pullback, not a broken trend. Do not nitpick normal things (like debt under ~100% D/E "
+        "when profitability is strong), treat routine single-bank analyst notes as neutral noise, and "
+        "count large insider stock buys as positive. "
         "If an otherwise good company has any noticeable blemish (stretched price, heavy cash burn, "
         "high debt, cyclical/demand risk, slowing margins, or headline noise), keep its total at 7 at "
         "best. Reserve 8–10 for clean opportunities with no major blemishes."
@@ -1253,7 +1307,7 @@ else:
             f"""### {c['name']} ({c['symbol']})
 - Sector / Industry: {c['sector']} / {c['industry']} | Market Cap: {fmt_market_cap(c['market_cap'])}
 - Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
-- Technicals: 20d Return: {c['ret_20d']:+.1f}% | Above 50-SMA: {c['pct_above_sma50']:+.1f}% | 14d RSI: {c['rsi_14']:.1f} | Short Float: {fmt_metric(si_pct, '%')}
+- Technicals: 20d Return: {c['ret_20d']:+.1f}% | vs 50-SMA: {c['pct_above_sma50']:+.1f}% | vs 200-SMA: {fmt_signed_pct(c['pct_above_sma200'])} | 14d RSI: {c['rsi_14']:.1f} | Short Float: {fmt_metric(si_pct, '%')}
 - Valuation & Growth: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | Rev Growth: {c['rev'] * 100:.1f}% | Earnings Growth: {fmt_metric(eg_pct, '%')} | Analyst Upside: {fmt_metric(c['analyst_upside'], '%')}
 - Margins & Health: Gross Margin: {fmt_metric(gm_pct, '%')} | Op Margin: {fmt_metric(om_pct, '%')} | Net Margin: {fmt_metric(pm_pct, '%')} | ROE: {c['roe'] * 100:.1f}% | Op Cash Flow Margin: {fmt_metric(c['ocf_margin'], '%')} | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')}
 - Business Overview: {c['summary']}
@@ -1269,7 +1323,7 @@ Rubric (Total = 1 to 10; Passing requires >= {MIN_CONVICTION_SCORE}):
 1. `growth_and_business_score` (1–3): 1=slowing or weak positioning, 2=solid business & growth, 3=standout growth runway & market position.
 2. `financial_health_score` (0–3): Judge margins, ROE, operating/free cash flow, and debt together. 0=weak/fragile finances, 1=mixed or clearly flawed, 2=solid overall, 3=high profitability & clean balance sheet.
 3. `valuation_and_upside_score` (0–2): 0=expensive for its growth, 1=fair price, 2=attractive price with room to appreciate.
-4. `setup_and_news_score` (0–2): 0=RSI > 75, earnings within ~7 days, or real headline trouble; 1=healthy trend & routine news; 2=good setup plus a concrete positive driver (earnings/guidance raise, buybacks, or large insider buying).
+4. `setup_and_news_score` (0–2): 0=RSI > 75, earnings within ~7 days, weakening chart, or real headline trouble; 1=healthy trend or mild pullback with routine news; 2=good setup plus a concrete positive driver (earnings/guidance raise, buybacks, or large insider buying).
 
 Scoring Anchor:
 - 8–10: Clean growth opportunity across fundamentals, price, and timing.
@@ -1331,7 +1385,7 @@ Candidates:
                     }
                 )
                 size_tag = " [Half Size]" if (score == 7 and SEVEN_SCORE_SIZE_MULTIPLIER < 1.0) else ""
-                print(f"  [PASS]{size_tag} {sym} (Score {score}/10 | {rubric_str}) | {ev.bull_case}")
+                print(f"  [PASS]{size_tag} {sym} (Score {score}/10 | {rubric_str}) | Bull: {ev.bull_case} | Catch: {ev.bear_case}")
                 log_screen(
                     current_time,
                     sym,

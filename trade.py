@@ -1,5 +1,5 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import csv
 import io
 import os
@@ -60,7 +60,9 @@ NY_TZ = ZoneInfo("America/New_York")
 # Portfolio & Risk Controls
 MAX_STOCKS_PER_INDUSTRY = 4
 TARGET_ALLOCATION = 1000.0
-MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap max single-position cost at 1.5x target allocation
+MAX_ALLOCATION_MULTIPLIER = 1.5   # Cap single-order cost at 1.5x target allocation ($1500.00)
+MAX_POSITION_VALUE = 3250.0       # Max total market value per ticker across add-on tranches (~3x)
+ADD_ON_COOLDOWN_DAYS = 7          # Minimum days between add-on buys on the same held ticker
 TAKE_PROFIT_PCT = 0.25
 STOP_LOSS_PCT = 0.15
 ENTRY_LIMIT_SLIPPAGE_PCT = 0.005  # +0.5% marketable limit buffer to keep bracket legs aligned
@@ -90,8 +92,7 @@ CYCLICAL_MIN_FCF_MARGIN = 8.0     # Allows Energy/Materials with >=0% rev growth
 BUY_MAX_DIST_HIGH = 0.50
 SELL_MIN_REV_GROWTH = 0.02        # Exit held positions if growth stalls near zero/negative
 MAX_CANDIDATES_FOR_AI = 33        # Cap batch size so Gemini's holistic ranking stays sharp
-MIN_CONVICTION_SCORE = 7          # 7 = good company with a noticeable blemish; 8–10 = clean opportunity
-SEVEN_SCORE_SIZE_MULTIPLIER = 0.5 # Half-size ($500) for 7/10s; set to 1.0 for full size
+MIN_CONVICTION_SCORE = 7          # 8–10 = direct buy; 7 = sent to focused second-look AI scrutiny
 AI_REJECT_COOLDOWN_DAYS = 7       # Prevent daily re-rolling of rejected stocks on headline noise
 INFO_FETCH_WORKERS = 5
 
@@ -161,6 +162,22 @@ class PortfolioJudgment(BaseModel):
     )
     evaluations: list[CandidateEvaluation] = Field(
         description="Evaluation for every candidate provided in the prompt"
+    )
+
+
+class SevenScrutinyDecision(BaseModel):
+    symbol: str = Field(description="Exact ticker symbol from the 7/10 list")
+    approve_buy: bool = Field(
+        description="True ONLY if the upside clearly outweighs the catch and today's price/timing justify buying now; False if the catch is a valid reason to hold off"
+    )
+    scrutiny_reason: str = Field(
+        description="1 plain-English sentence explaining why this 7/10 survived second-look scrutiny or why the catch justifies skipping it"
+    )
+
+
+class SevenScrutinyJudgment(BaseModel):
+    evaluations: list[SevenScrutinyDecision] = Field(
+        description="Final scrutiny decision for every 7/10 candidate provided"
     )
 
 
@@ -297,32 +314,47 @@ def log_trade(
     )
 
 
-def load_today_trade_symbols(today_str: str) -> tuple[set[str], set[str]]:
+def load_trade_state(today_str: str, add_on_cooldown_days: int = ADD_ON_COOLDOWN_DAYS) -> tuple[set[str], set[str], set[str]]:
     bought_today: set[str] = set()
     sold_today: set[str] = set()
+    recent_buys: set[str] = set()
+    today_date = datetime.strptime(today_str, "%Y-%m-%d").date()
+
     if os.path.isfile(TRADE_LOG_FILENAME):
         try:
             with open(TRADE_LOG_FILENAME, mode="r", newline="", encoding="utf-8") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    ts = str(row.get("Timestamp", ""))
-                    if not ts.startswith(today_str):
+                    ts = str(row.get("Timestamp", ""))[:10]
+                    if len(ts) != 10:
+                        continue
+                    try:
+                        row_date = datetime.strptime(ts, "%Y-%m-%d").date()
+                    except ValueError:
                         continue
                     sym = to_alpaca_symbol(row.get("Ticker", ""))
                     action = str(row.get("Action", "")).strip().upper()
                     if not sym or sym == "SYSTEM":
                         continue
+                    age_days = (today_date - row_date).days
                     if action == "BUY":
-                        bought_today.add(sym)
-                    elif action == "SELL":
+                        if age_days == 0:
+                            bought_today.add(sym)
+                        if 0 <= age_days < add_on_cooldown_days:
+                            recent_buys.add(sym)
+                    elif action == "SELL" and age_days == 0:
                         sold_today.add(sym)
         except Exception as e:
-            print(f"  [WARN] Could not read today's trade log: {e}")
+            print(f"  [WARN] Could not read trade history: {e}")
 
-    # Sync today's Alpaca fills so bracket SL/TP exits aren't immediately rebought
+    # Sync Alpaca closed orders so bracket SL/TP exits and prior add-on fills are reflected accurately
     try:
-        ny_midnight = datetime.strptime(today_str, "%Y-%m-%d").replace(tzinfo=NY_TZ)
-        after_utc_naive = ny_midnight.astimezone(timezone.utc).replace(tzinfo=None)
+        lookback_days = max(1, add_on_cooldown_days)
+        ny_start = (
+            datetime.strptime(today_str, "%Y-%m-%d").replace(tzinfo=NY_TZ)
+            - timedelta(days=lookback_days)
+        )
+        after_utc_naive = ny_start.astimezone(timezone.utc).replace(tzinfo=None)
         closed_orders = alpaca_client.get_orders(
             filter=GetOrdersRequest(
                 status=QueryOrderStatus.CLOSED,
@@ -335,14 +367,22 @@ def load_today_trade_symbols(today_str: str) -> tuple[set[str], set[str]]:
             if o.status != OrderStatus.FILLED:
                 continue
             sym = to_alpaca_symbol(o.symbol)
-            if o.side == OrderSide.SELL:
+            ts_obj = getattr(o, "filled_at", None) or getattr(o, "submitted_at", None)
+            if not isinstance(ts_obj, datetime):
+                continue
+            ord_et = ts_obj.astimezone(NY_TZ) if ts_obj.tzinfo else ts_obj.replace(tzinfo=timezone.utc).astimezone(NY_TZ)
+            age_days = (today_date - ord_et.date()).days
+            if o.side == OrderSide.BUY:
+                if age_days == 0:
+                    bought_today.add(sym)
+                if 0 <= age_days < add_on_cooldown_days:
+                    recent_buys.add(sym)
+            elif o.side == OrderSide.SELL and age_days == 0:
                 sold_today.add(sym)
-            elif o.side == OrderSide.BUY:
-                bought_today.add(sym)
     except Exception as e:
-        print(f"  [WARN] Could not sync closed Alpaca orders for today: {e}")
+        print(f"  [WARN] Could not sync closed Alpaca orders: {e}")
 
-    return bought_today, sold_today
+    return bought_today, sold_today, recent_buys
 
 
 def load_recent_ai_rejects(today_str: str, cooldown_days: int = AI_REJECT_COOLDOWN_DAYS) -> set[str]:
@@ -664,7 +704,9 @@ if not clock.is_open and not RUN_SCREEN_WHEN_CLOSED:
     sys.exit(0)
 
 watchlist = load_watchlist()
-bought_today_symbols, sold_today_symbols = load_today_trade_symbols(today_str)
+bought_today_symbols, sold_today_symbols, recent_buy_symbols = load_trade_state(
+    today_str, ADD_ON_COOLDOWN_DAYS
+)
 ai_cooldown_symbols = load_recent_ai_rejects(today_str, AI_REJECT_COOLDOWN_DAYS)
 if ai_cooldown_symbols:
     print(f"AI cooldown ({AI_REJECT_COOLDOWN_DAYS}d): skipping {len(ai_cooldown_symbols)} recently rejected ticker(s).")
@@ -709,7 +751,10 @@ if clock.is_open and cancel_stale_buy_orders(open_orders):
 positions = alpaca_client.get_all_positions()
 held_positions_map = {to_alpaca_symbol(p.symbol): p for p in positions}
 held_symbols = set(held_positions_map.keys())
-open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+# Track open BUY orders separately so protective SELL brackets on held stocks don't block add-ons
+open_buy_order_symbols = {
+    to_alpaca_symbol(o.symbol) for o in open_orders if o.side == OrderSide.BUY
+}
 
 print("Downloading 1-year price history for watchlist and held positions...")
 prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period=HISTORY_PERIOD)
@@ -717,12 +762,15 @@ prefetch_history(list(dict.fromkeys(watchlist + list(held_symbols))), period=HIS
 # Prefetch Yahoo info for held positions + trend-eligible watchlist stocks
 trend_watchlist: list[str] = []
 for symbol in watchlist:
+    is_held = symbol in held_symbols
     if (
-        symbol in held_symbols
-        or symbol in open_order_symbols
+        symbol in open_buy_order_symbols
         or symbol in sold_today_symbols
         or symbol in ai_cooldown_symbols
+        or (is_held and symbol in recent_buy_symbols)
     ):
+        continue
+    if is_held and float(held_positions_map[symbol].market_value) + TARGET_ALLOCATION > MAX_POSITION_VALUE:
         continue
     df_h = get_stock_history(symbol, period=HISTORY_PERIOD)
     if passes_entry_trend(df_h):
@@ -968,7 +1016,9 @@ else:
 
     if sold_this_run:
         open_orders = wait_for_sell_settlement(sold_this_run)
-        open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+        open_buy_order_symbols = {
+            to_alpaca_symbol(o.symbol) for o in open_orders if o.side == OrderSide.BUY
+        }
 
     for sym in list(held_symbols):
         pos = held_positions_map.get(sym)
@@ -994,18 +1044,30 @@ pre_screened: list[dict] = []
 now_ts = time.time()
 
 for symbol in watchlist:
+    is_held = symbol in held_symbols
     if (
-        symbol in held_symbols
-        or symbol in open_order_symbols
+        symbol in open_buy_order_symbols
         or symbol in sold_today_symbols
         or symbol in ai_cooldown_symbols
+        or (is_held and symbol in recent_buy_symbols)
     ):
         continue
+
+    held_mv = 0.0
+    held_pnl_pct = 0.0
+    if is_held:
+        pos_obj = held_positions_map[symbol]
+        held_mv = float(pos_obj.market_value)
+        if held_mv + TARGET_ALLOCATION > MAX_POSITION_VALUE:
+            continue
+        plpc = getattr(pos_obj, "unrealized_plpc", None)
+        held_pnl_pct = float(plpc) * 100 if plpc is not None else 0.0
 
     try:
         df_hist = get_stock_history(symbol, period=HISTORY_PERIOD)
         if df_hist.empty or len(df_hist) < 50:
-            log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Insufficient Price History (<50 bars)")
+            if not is_held:
+                log_screen(current_time, symbol, "N/A", "N/A", "N/A", "REJECTED", "Insufficient Price History (<50 bars)")
             continue
 
         if not passes_entry_trend(df_hist):
@@ -1137,6 +1199,9 @@ for symbol in watchlist:
             {
                 "symbol": symbol,
                 "name": info.get("shortName", symbol),
+                "is_held": is_held,
+                "held_mv": held_mv,
+                "held_pnl_pct": held_pnl_pct,
                 "sector": sector,
                 "industry": industry,
                 "market_cap": market_cap,
@@ -1179,7 +1244,7 @@ else:
 
 
 # ==========================================
-# 6. HOLISTIC AI EVALUATION (RUBRIC + MULTI-MODEL FALLBACK)
+# 6. HOLISTIC AI EVALUATION + 7/10 SECOND-LOOK SCRUTINY
 # ==========================================
 def _is_transient_gemini_error(err: Exception) -> bool:
     code = getattr(err, "code", None) or getattr(err, "status_code", None)
@@ -1204,7 +1269,7 @@ def _is_transient_gemini_error(err: Exception) -> bool:
     )
 
 
-def _extract_judgment(resp) -> PortfolioJudgment:
+def _extract_parsed(resp, schema_cls):
     finish_reason = None
     if getattr(resp, "candidates", None):
         finish_reason = getattr(resp.candidates[0], "finish_reason", None)
@@ -1212,13 +1277,13 @@ def _extract_judgment(resp) -> PortfolioJudgment:
         return resp.parsed
     if getattr(resp, "text", None):
         try:
-            return PortfolioJudgment.model_validate_json(resp.text)
+            return schema_cls.model_validate_json(resp.text)
         except Exception as parse_err:
             raise ValueError(f"JSON parse error (finish_reason={finish_reason}): {parse_err}") from parse_err
     raise ValueError(f"Empty response from Gemini (finish_reason={finish_reason}).")
 
 
-def call_gemini_with_fallback(prompt: str, system_instruction: str) -> PortfolioJudgment | None:
+def call_gemini_structured(prompt: str, system_instruction: str, schema_cls, stage_label: str):
     thinking_high = types.ThinkingLevel.HIGH if hasattr(types, "ThinkingLevel") else "HIGH"
     thinking_med = types.ThinkingLevel.MEDIUM if hasattr(types, "ThinkingLevel") else "MEDIUM"
 
@@ -1232,13 +1297,13 @@ def call_gemini_with_fallback(prompt: str, system_instruction: str) -> Portfolio
                     config=types.GenerateContentConfig(
                         system_instruction=system_instruction,
                         response_mime_type="application/json",
-                        response_schema=PortfolioJudgment,
+                        response_schema=schema_cls,
                         thinking_config=types.ThinkingConfig(thinking_level=thinking_high),
                     ),
                 )
-                judgment = _extract_judgment(resp)
-                print(f"  [INFO] Gemini evaluation completed with {model_name} (HIGH thinking).")
-                return judgment
+                parsed = _extract_parsed(resp, schema_cls)
+                print(f"  [INFO] {stage_label} completed with {model_name} (HIGH thinking).")
+                return parsed
             except Exception as e:
                 code = getattr(e, "code", None) or getattr(e, "status_code", None)
                 msg = str(e).lower()
@@ -1263,17 +1328,40 @@ def call_gemini_with_fallback(prompt: str, system_instruction: str) -> Portfolio
                 config=types.GenerateContentConfig(
                     system_instruction=system_instruction,
                     response_mime_type="application/json",
-                    response_schema=PortfolioJudgment,
+                    response_schema=schema_cls,
                     thinking_config=types.ThinkingConfig(thinking_level=thinking_med),
                 ),
             )
-            judgment = _extract_judgment(resp)
-            print(f"  [INFO] Gemini evaluation completed with {model_name} (MEDIUM thinking fallback).")
-            return judgment
+            parsed = _extract_parsed(resp, schema_cls)
+            print(f"  [INFO] {stage_label} completed with {model_name} (MEDIUM thinking fallback).")
+            return parsed
         except Exception as e:
             print(f"  [WARN] Fallback {model_name} (MEDIUM) failed: {e}")
 
     return None
+
+
+def format_candidate_block(c: dict) -> str:
+    eg_pct = c["earnings_growth"] * 100 if c["earnings_growth"] is not None else None
+    gm_pct = c["gross_margin"] * 100 if c["gross_margin"] is not None else None
+    om_pct = c["op_margin"] * 100 if c["op_margin"] is not None else None
+    pm_pct = c["pm"] * 100 if c["pm"] is not None else None
+    si_pct = c["short_pct"] * 100 if c["short_pct"] is not None else None
+    status_line = (
+        f"ALREADY HELD (${c['held_mv']:,.0f} position, {c['held_pnl_pct']:+.1f}% unrealized) — evaluate for adding another tranche"
+        if c["is_held"]
+        else "New candidate"
+    )
+    return f"""### {c['name']} ({c['symbol']})
+- Position Status: {status_line}
+- Sector / Industry: {c['sector']} / {c['industry']} | Market Cap: {fmt_market_cap(c['market_cap'])}
+- Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
+- Technicals: 20d Return: {c['ret_20d']:+.1f}% | vs 50-SMA: {c['pct_above_sma50']:+.1f}% | vs 200-SMA: {fmt_signed_pct(c['pct_above_sma200'])} | 14d RSI: {c['rsi_14']:.1f} | Short Float: {fmt_metric(si_pct, '%')}
+- Valuation & Growth: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | Rev Growth: {c['rev'] * 100:.1f}% | Earnings Growth: {fmt_metric(eg_pct, '%')} | Analyst Upside: {fmt_metric(c['analyst_upside'], '%')}
+- Margins & Health: Gross Margin: {fmt_metric(gm_pct, '%')} | Op Margin: {fmt_metric(om_pct, '%')} | Net Margin: {fmt_metric(pm_pct, '%')} | ROE: {c['roe'] * 100:.1f}% | Op Cash Flow Margin: {fmt_metric(c['ocf_margin'], '%')} | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')}
+- Business Overview: {c['summary']}
+- Recent Headlines:
+{c['news']}"""
 
 
 qualified_candidates: list[dict] = []
@@ -1288,32 +1376,16 @@ else:
         "or dramatic buzzwords. Look at the whole picture: growth, margins, ROE, cash flow, debt, "
         "valuation, chart setup (including both 50-day and 200-day SMAs), and news. "
         "A stock slightly below its 50-day SMA while comfortably above its 200-day SMA may simply be "
-        "a healthy pullback, not a broken trend. Do not nitpick normal things (like debt under ~100% D/E "
-        "when profitability is strong), treat routine single-bank analyst notes as neutral noise, and "
-        "count large insider stock buys as positive. "
-        "If an otherwise good company has any noticeable blemish (stretched price, heavy cash burn, "
-        "high debt, cyclical/demand risk, slowing margins, or headline noise), keep its total at 7 at "
-        "best. Reserve 8–10 for clean opportunities with no major blemishes."
+        "a healthy pullback, not a broken trend. If a stock is marked ALREADY HELD, evaluate whether "
+        "buying more of it at today's price and setup is genuinely attractive right now. "
+        "Do not nitpick normal things (like debt under ~100% D/E when profitability is strong), "
+        "treat routine single-bank analyst notes as neutral noise, and count large insider stock buys "
+        "as positive. If an otherwise good company has any noticeable blemish (stretched price, heavy "
+        "cash burn, high debt, cyclical/demand risk, slowing margins, or headline noise), keep its total "
+        "at 7 at best. Reserve 8–10 for clean opportunities with no major blemishes."
     )
 
-    candidate_blocks = []
-    for c in pre_screened:
-        eg_pct = c["earnings_growth"] * 100 if c["earnings_growth"] is not None else None
-        gm_pct = c["gross_margin"] * 100 if c["gross_margin"] is not None else None
-        om_pct = c["op_margin"] * 100 if c["op_margin"] is not None else None
-        pm_pct = c["pm"] * 100 if c["pm"] is not None else None
-        si_pct = c["short_pct"] * 100 if c["short_pct"] is not None else None
-        candidate_blocks.append(
-            f"""### {c['name']} ({c['symbol']})
-- Sector / Industry: {c['sector']} / {c['industry']} | Market Cap: {fmt_market_cap(c['market_cap'])}
-- Price: ${c['price']:.2f} | Dist from 52w High: {c['dist_from_high'] * 100:.1f}% | Next Earnings: {c['earnings_date']}
-- Technicals: 20d Return: {c['ret_20d']:+.1f}% | vs 50-SMA: {c['pct_above_sma50']:+.1f}% | vs 200-SMA: {fmt_signed_pct(c['pct_above_sma200'])} | 14d RSI: {c['rsi_14']:.1f} | Short Float: {fmt_metric(si_pct, '%')}
-- Valuation & Growth: Forward P/E: {c['pe']:.1f} | Trailing P/E: {fmt_metric(c['trailing_pe'])} | Rev Growth: {c['rev'] * 100:.1f}% | Earnings Growth: {fmt_metric(eg_pct, '%')} | Analyst Upside: {fmt_metric(c['analyst_upside'], '%')}
-- Margins & Health: Gross Margin: {fmt_metric(gm_pct, '%')} | Op Margin: {fmt_metric(om_pct, '%')} | Net Margin: {fmt_metric(pm_pct, '%')} | ROE: {c['roe'] * 100:.1f}% | Op Cash Flow Margin: {fmt_metric(c['ocf_margin'], '%')} | FCF Margin: {fmt_metric(c['fcf_margin'], '%')} | Debt/Equity: {fmt_metric(c['debt_to_equity'], '%')}
-- Business Overview: {c['summary']}
-- Recent Headlines:
-{c['news']}"""
-        )
+    candidate_blocks = [format_candidate_block(c) for c in pre_screened]
 
     holistic_prompt = f"""
 Score this cohort of {len(pre_screened)} pre-screened stocks as of {today_str} strictly on standalone quality and upside potential.
@@ -1336,7 +1408,12 @@ Candidates:
 {chr(10).join(candidate_blocks)}
 """.strip()
 
-    judgment = call_gemini_with_fallback(holistic_prompt, SYSTEM_INSTRUCTION)
+    judgment = call_gemini_structured(
+        holistic_prompt,
+        SYSTEM_INSTRUCTION,
+        PortfolioJudgment,
+        "Gemini Pass 1 (cohort)",
+    )
 
     if judgment is None:
         print("  [ERROR] Holistic Gemini evaluation failed across all fallback models.")
@@ -1345,6 +1422,7 @@ Candidates:
         print(f"\nGemini Cohort View: {judgment.portfolio_summary}\n")
         candidates_by_sym = {c["symbol"]: c for c in pre_screened}
         seen_evals: set[str] = set()
+        seven_candidates: list[dict] = []
 
         for ev in judgment.evaluations:
             sym = to_alpaca_symbol(ev.symbol)
@@ -1359,7 +1437,6 @@ Candidates:
                 + ev.valuation_and_upside_score
                 + ev.setup_and_news_score
             )
-            passed = ev.pass_stock and score >= MIN_CONVICTION_SCORE
             rubric_str = (
                 f"Growth {ev.growth_and_business_score}/3, "
                 f"Fin {ev.financial_health_score}/3, "
@@ -1370,8 +1447,9 @@ Candidates:
                 f"Rubric: {rubric_str} | "
                 f"News: {ev.news_impact} | Bull: {ev.bull_case} | Bear: {ev.bear_case}"
             )
+            held_tag = " [ADD-ON]" if cand["is_held"] else ""
 
-            if passed:
+            if ev.pass_stock and score >= 8:
                 qualified_candidates.append(
                     {
                         "symbol": sym,
@@ -1384,8 +1462,7 @@ Candidates:
                         "notes": notes,
                     }
                 )
-                size_tag = " [Half Size]" if (score == 7 and SEVEN_SCORE_SIZE_MULTIPLIER < 1.0) else ""
-                print(f"  [PASS]{size_tag} {sym} (Score {score}/10 | {rubric_str}) | Bull: {ev.bull_case} | Catch: {ev.bear_case}")
+                print(f"  [PASS]{held_tag} {sym} (Score {score}/10 | {rubric_str}) | Bull: {ev.bull_case} | Catch: {ev.bear_case}")
                 log_screen(
                     current_time,
                     sym,
@@ -1395,8 +1472,20 @@ Candidates:
                     "AI_PASS",
                     notes,
                 )
+            elif ev.pass_stock and score == 7:
+                seven_candidates.append(
+                    {
+                        "cand": cand,
+                        "score": score,
+                        "rubric_str": rubric_str,
+                        "bull_case": ev.bull_case,
+                        "bear_case": ev.bear_case,
+                        "news_impact": ev.news_impact,
+                        "notes": notes,
+                    }
+                )
             else:
-                print(f"  [REJECT] {sym} (Score {score}/10 | {rubric_str}) | {ev.bear_case}")
+                print(f"  [REJECT]{held_tag} {sym} (Score {score}/10 | {rubric_str}) | {ev.bear_case}")
                 log_screen(
                     current_time,
                     sym,
@@ -1406,6 +1495,122 @@ Candidates:
                     "AI_REJECT",
                     notes,
                 )
+
+        # Pass 2: Focused devil's-advocate scrutiny on all 7/10 candidates
+        if seven_candidates:
+            print(f"\nRunning focused second-look scrutiny on {len(seven_candidates)} 7/10 candidate(s)...")
+            scrutiny_system = (
+                "You are doing a final risk check on borderline 7/10 stock picks before committing $1,000 each. "
+                "Write in plain, everyday English. Each stock has a real catch—decide strictly whether the "
+                "upside and current price clearly justify buying right now, or if the catch makes it smarter "
+                "to pass and wait for a better pitch."
+            )
+            scrutiny_blocks = []
+            for item in seven_candidates:
+                c = item["cand"]
+                scrutiny_blocks.append(
+                    f"""{format_candidate_block(c)}
+- First-Pass Score: 7/10 ({item['rubric_str']})
+- First-Pass Bull Case: {item['bull_case']}
+- First-Pass Catch / Risk: {item['bear_case']}
+- First-Pass News Read: {item['news_impact']}"""
+                )
+
+            scrutiny_prompt = f"""
+Put these {len(seven_candidates)} 7/10 candidates under a magnifying glass as of {today_str}.
+Each one has a noticeable catch (for example: stretched valuation after a big rally, heavy debt/capex, cyclical uncertainty, regulatory/M&A overhang, or a shaky setup).
+
+For each ticker:
+- Set `approve_buy=True` ONLY if the reward clearly outweighs the catch at today's price and there is a sensible margin of safety.
+- Set `approve_buy=False` if the catch is serious enough that buying right now looks forced or risky (for instance, chasing right after a huge rally into highs, unresolved legal/M&A overhang, or paying up without enough margin of safety).
+- If marked ALREADY HELD, be extra disciplined—only approve adding more if buying another $1,000 right now is clearly compelling despite the catch.
+
+7/10 Candidates:
+{chr(10).join(scrutiny_blocks)}
+""".strip()
+
+            scrutiny_judgment = call_gemini_structured(
+                scrutiny_prompt,
+                scrutiny_system,
+                SevenScrutinyJudgment,
+                "Gemini Pass 2 (7/10 scrutiny)",
+            )
+
+            seven_by_sym = {item["cand"]["symbol"]: item for item in seven_candidates}
+            if scrutiny_judgment is None:
+                print("  [WARN] 7/10 scrutiny call failed; skipping unverified 7/10s for this run.")
+                for item in seven_candidates:
+                    c = item["cand"]
+                    log_screen(
+                        current_time,
+                        c["symbol"],
+                        f"{c['pe']:.2f}",
+                        f"{c['roe'] * 100:.1f}%",
+                        "7/10",
+                        "AI_SCRUTINY_ERROR",
+                        f"{item['notes']} | Scrutiny call failed",
+                    )
+            else:
+                seen_scrutiny: set[str] = set()
+                for dec in scrutiny_judgment.evaluations:
+                    sym = to_alpaca_symbol(dec.symbol)
+                    if sym not in seven_by_sym or sym in seen_scrutiny:
+                        continue
+                    seen_scrutiny.add(sym)
+
+                    item = seven_by_sym[sym]
+                    c = item["cand"]
+                    held_tag = " [ADD-ON]" if c["is_held"] else ""
+                    full_notes = f"{item['notes']} | Scrutiny: {dec.scrutiny_reason}"
+
+                    if dec.approve_buy:
+                        qualified_candidates.append(
+                            {
+                                "symbol": sym,
+                                "score": item["score"],
+                                "quant_rank": c["quant_rank"],
+                                "industry": c["industry"],
+                                "price": c["price"],
+                                "pe": c["pe"],
+                                "roe": c["roe"],
+                                "notes": full_notes,
+                            }
+                        )
+                        print(f"  [PASS - 7/10 VERIFIED]{held_tag} {sym} | {dec.scrutiny_reason}")
+                        log_screen(
+                            current_time,
+                            sym,
+                            f"{c['pe']:.2f}",
+                            f"{c['roe'] * 100:.1f}%",
+                            "7/10",
+                            "AI_PASS",
+                            full_notes,
+                        )
+                    else:
+                        print(f"  [REJECT - 7/10 SCRUTINY]{held_tag} {sym} | {dec.scrutiny_reason}")
+                        log_screen(
+                            current_time,
+                            sym,
+                            f"{c['pe']:.2f}",
+                            f"{c['roe'] * 100:.1f}%",
+                            "7/10",
+                            "AI_REJECT",
+                            full_notes,
+                        )
+
+                for sym in set(seven_by_sym) - seen_scrutiny:
+                    item = seven_by_sym[sym]
+                    c = item["cand"]
+                    print(f"  [WARN] 7/10 scrutiny omitted {sym}; skipping.")
+                    log_screen(
+                        current_time,
+                        sym,
+                        f"{c['pe']:.2f}",
+                        f"{c['roe'] * 100:.1f}%",
+                        "7/10",
+                        "AI_SCRUTINY_OMITTED",
+                        f"{item['notes']} | Omitted in Pass 2",
+                    )
 
         missing_from_ai = set(candidates_by_sym) - seen_evals
         if missing_from_ai:
@@ -1458,6 +1663,8 @@ if not clock.is_open:
         f"Market closed; next open at {clock.next_open}",
     )
 else:
+    max_allowed_cost = TARGET_ALLOCATION * MAX_ALLOCATION_MULTIPLIER
+
     for candidate in qualified_candidates:
         sym = candidate["symbol"]
         ind = candidate["industry"]
@@ -1465,11 +1672,16 @@ else:
         cand_rank = candidate["quant_rank"]
         ref_price = candidate["price"]
 
-        if sym in held_symbols or sym in open_order_symbols or sym in sold_today_symbols:
-            print(f"  [SKIP] {sym}: Already held, has an open order, or sold today.")
+        is_addon = sym in held_symbols
+        if sym in open_buy_order_symbols or sym in sold_today_symbols or (is_addon and sym in recent_buy_symbols):
+            print(f"  [SKIP] {sym}: Open BUY order exists, sold today, or bought within {ADD_ON_COOLDOWN_DAYS}d.")
             continue
 
-        at_industry_cap = ind != "Unknown" and industry_counts.get(ind, 0) >= MAX_STOCKS_PER_INDUSTRY
+        at_industry_cap = (
+            (not is_addon)
+            and ind != "Unknown"
+            and industry_counts.get(ind, 0) >= MAX_STOCKS_PER_INDUSTRY
+        )
         upgrade_incumbent: dict | None = None
 
         if at_industry_cap:
@@ -1479,12 +1691,9 @@ else:
                 print(f"  [SKIP] {sym}: Industry cap ({MAX_STOCKS_PER_INDUSTRY}) reached for {ind}.")
                 continue
 
-        alloc_target = TARGET_ALLOCATION * (SEVEN_SCORE_SIZE_MULTIPLIER if score == 7 else 1.0)
-        max_allowed_cost = alloc_target * MAX_ALLOCATION_MULTIPLIER
-
-        if upgrade_incumbent is None and available_budget < alloc_target:
+        if upgrade_incumbent is None and available_budget < TARGET_ALLOCATION:
             print(
-                f"  [SKIP] {sym}: Remaining budget (${available_budget:.2f}) is below target allocation (${alloc_target:.2f})."
+                f"  [SKIP] {sym}: Remaining budget (${available_budget:.2f}) is below target allocation (${TARGET_ALLOCATION:.2f})."
             )
             continue
 
@@ -1497,13 +1706,13 @@ else:
             entry_limit = round(price * (1 + ENTRY_LIMIT_SLIPPAGE_PCT), 2)
             if entry_limit > max_allowed_cost:
                 print(
-                    f"  [SKIP] {sym}: Entry limit (${entry_limit:.2f}) exceeds max per-position cap (${max_allowed_cost:.2f}) for integer bracket orders."
+                    f"  [SKIP] {sym}: Entry limit (${entry_limit:.2f}) exceeds max per-order cap (${max_allowed_cost:.2f}) for integer bracket orders."
                 )
                 continue
 
-            qty = max(1, int(round(alloc_target / price)))
+            qty = max(1, int(round(TARGET_ALLOCATION / price)))
             if entry_limit * qty > max_allowed_cost:
-                qty = max(1, int(alloc_target // entry_limit))
+                qty = max(1, int(TARGET_ALLOCATION // entry_limit))
             estimated_cost = entry_limit * qty
 
             projected_budget = available_budget + (
@@ -1512,16 +1721,28 @@ else:
                 else 0.0
             )
 
-            # Downsize by 1+ shares if rounding pushed cost slightly past projected budget
-            if estimated_cost > projected_budget and qty > 1:
-                max_affordable_qty = int(projected_budget // entry_limit)
+            if is_addon:
+                current_mv = float(held_positions_map[sym].market_value)
+                remaining_pos_room = max(0.0, MAX_POSITION_VALUE - current_mv)
+                cap_budget = min(projected_budget, remaining_pos_room)
+            else:
+                cap_budget = projected_budget
+
+            if estimated_cost > cap_budget and qty > 1:
+                max_affordable_qty = int(cap_budget // entry_limit)
                 if max_affordable_qty >= 1:
                     qty = max_affordable_qty
                     estimated_cost = entry_limit * qty
 
             if estimated_cost > max_allowed_cost:
                 print(
-                    f"  [SKIP] {sym}: Position cost (${estimated_cost:.2f}) exceeds max per-position cap (${max_allowed_cost:.2f})."
+                    f"  [SKIP] {sym}: Order cost (${estimated_cost:.2f}) exceeds max per-order cap (${max_allowed_cost:.2f})."
+                )
+                continue
+
+            if is_addon and (float(held_positions_map[sym].market_value) + estimated_cost) > MAX_POSITION_VALUE:
+                print(
+                    f"  [SKIP] {sym}: Adding ${estimated_cost:.2f} would exceed max position cap (${MAX_POSITION_VALUE:.2f})."
                 )
                 continue
 
@@ -1547,7 +1768,9 @@ else:
                 close_held_position(inc_sym, ind, f"Conviction upgrade to {sym} (Score {score}/10)")
                 audit_records = [r for r in audit_records if r["symbol"] != inc_sym]
                 open_orders = wait_for_sell_settlement({inc_sym})
-                open_order_symbols = {to_alpaca_symbol(o.symbol) for o in open_orders}
+                open_buy_order_symbols = {
+                    to_alpaca_symbol(o.symbol) for o in open_orders if o.side == OrderSide.BUY
+                }
                 available_budget = get_margin_budget(open_orders=open_orders)
 
                 if estimated_cost > available_budget and qty > 1:
@@ -1574,14 +1797,20 @@ else:
             )
 
             alpaca_client.submit_order(order_data=order)
+            buy_label = "BUY ADD-ON GTC" if is_addon else "BUY GTC"
             print(
-                f"  [BUY GTC] {sym} (Score {score}/10 | {qty} shares @ limit ${entry_limit:.2f}, live ~${price:.2f}) [TP: {tp} | SL: {sl}]"
+                f"  [{buy_label}] {sym} (Score {score}/10 | {qty} shares @ limit ${entry_limit:.2f}, live ~${price:.2f}) [TP: {tp} | SL: {sl}]"
             )
 
             held_symbols.add(sym)
+            open_buy_order_symbols.add(sym)
             bought_today_symbols.add(sym)
-            industry_counts[ind] = industry_counts.get(ind, 0) + 1
+            recent_buy_symbols.add(sym)
+            if not is_addon:
+                industry_counts[ind] = industry_counts.get(ind, 0) + 1
             available_budget -= estimated_cost
+
+            note_prefix = "Add-on tranche | " if is_addon else ""
             log_trade(
                 current_time,
                 sym,
@@ -1589,7 +1818,7 @@ else:
                 str(qty),
                 f"{entry_limit:.2f}",
                 f"{score}/10",
-                f"GTC Bracket submitted. Live: {price:.2f}, Limit: {entry_limit}, TP: {tp}, SL: {sl}",
+                f"{note_prefix}GTC Bracket submitted. Live: {price:.2f}, Limit: {entry_limit}, TP: {tp}, SL: {sl}",
             )
         except Exception as e:
             print(f"  [ERROR] Buying {sym}: {e}")

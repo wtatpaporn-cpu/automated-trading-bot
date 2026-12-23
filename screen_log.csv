@@ -2723,3 +2723,116 @@ Timestamp,Ticker,Forward P/E,ROE (%),Score,Decision,Notes
 2026-12-23 11:57:28,SO,18.84,11.9%,4/10,AI_REJECT,"News: News flow is limited to routine dividend yield calculations and sector commentary noting XLU sits 10% below highs, with earnings scheduled for February 25. | Bull: Regulated southeastern electric service delivered 13.0% revenue growth alongside a 16.0% net margin and muted RSI of 51.9. | Bear: A negative -16.3% FCF margin paired with 168.5% debt/equity creates persistent external financing risk under higher interest rates."
 2026-12-23 11:57:28,DUK,17.79,10.1%,3/10,AI_REJECT,"News: Coverage consists of indirect utility peer notes and AI power-demand mentions without a company-specific catalyst prior to February 9 earnings. | Bull: Regulated electric and gas distribution in the Southeast and Midwest underpins a 16.2% net margin at 17.8x forward earnings and neutral RSI 50.4. | Bear: A negative -18.1% FCF margin, 163.0% debt/equity, sluggish 6.6% growth, and 10.1% ROE trail almost every non-utility option in the cohort."
 2026-12-23 11:57:28,XEL,17.33,11.4%,2/10,AI_REJECT,"News: Headlines explicitly highlight ongoing wildfire lawsuit exposure as a key legal overhang relative to utility peers, even with February 4 earnings several weeks away. | Bull: Clean-energy transition assets and regulated data-center rate-base growth drive 14.7% consensus target upside at 17.3x forward earnings. | Bear: A cohort-worst -56.1% FCF margin combined with 167.7% debt/equity, 6.6% revenue growth, and unresolved wildfire liability makes capital preservation impossible to underwrite."
+2026-12-23 12:51:34,AAPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ABBV,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,ACN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ADBE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ADI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ADSK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,AEP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ALAB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ALNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,AMAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,AMT,28.78,33.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=2.5%)
+2026-12-23 12:51:34,ARM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ASML,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,AXON,45.29,7.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (ROE=7.6%)
+2026-12-23 12:51:34,AXP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BKNG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BKR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BLK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BMY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,BNY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,C,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CAT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CDNS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CMCSA,7.66,11.4%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=-6.1%)
+2026-12-23 12:51:34,COF,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,COP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CRM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CRWD,154.18,2.3%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=154.2, ROE=2.3%)"
+2026-12-23 12:51:34,CRWV,-33.60,-63.9%,N/A,REJECTED,Too Far From 52w High (60.6%)
+2026-12-23 12:51:34,CSX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CVS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,CVX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,DDOG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,DE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,DELL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,DXCM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,EXC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,FANG,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,FAST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,FDX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,GEV,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,GILD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,GM,6.16,6.3%,N/A,REJECTED,"Failed Fundamental Pre-Screen (ROE=6.3%, RevGrowth=2.9%)"
+2026-12-23 12:51:34,GOOGL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,GS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,HD,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,HON,23.27,44.4%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.3%)
+2026-12-23 12:51:34,HONA,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,INTC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,INTU,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,JNJ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,JPM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,KDP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,KLAC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,KO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,LIN,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,LITE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,LLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,LOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,LRCX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MAR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MCD,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,MDLZ,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MDT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MELI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MMM,18.66,73.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.0%)
+2026-12-23 12:51:34,MNST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MO,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,MRK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MRNA,-58.64,-34.5%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=-58.6, ROE=-34.5%, ProfitMargin=-110.5%)"
+2026-12-23 12:51:34,MRVL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MSFT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MSTR,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,NBIS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,NEE,19.12,14.1%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.6%)
+2026-12-23 12:51:34,NOW,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,NVDA,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ODFL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ORCL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ORLY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,PANW,100.73,2.4%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=100.7, ROE=2.4%)"
+2026-12-23 12:51:34,PAYX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,PDD,7.13,21.3%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=0.1%)
+2026-12-23 12:51:34,PFE,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,PM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,PYPL,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,QCOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,RKLB,793.28,-6.4%,N/A,REJECTED,Too Far From 52w High (62.4%)
+2026-12-23 12:51:34,ROP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,ROST,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,SBUX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,SNDK,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,SNPS,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,SPCX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-23 12:51:34,TER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,TRI,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,TSLA,182.82,3.8%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=182.8, ROE=3.8%, RevGrowth=-0.2%)"
+2026-12-23 12:51:34,TTWO,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,UBER,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,UNH,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,UNP,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,USB,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,VRTX,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,VZ,9.58,15.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.5%)
+2026-12-23 12:51:34,WDAY,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,WDC,9.01,129.6%,N/A,REJECTED,Too Far From 52w High (55.3%)
+2026-12-23 12:51:34,WFC,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,WMT,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,XOM,N/A,N/A,N/A,REJECTED,Below 50-Day SMA
+2026-12-23 12:51:34,MCHP,14.80,12.6%,7/10,AI_REJECT,"Rubric: Moat 2/3, CF/BS 2/3, Val 2/2, Cat 1/2 | News: CEO Steve Sanghi's $1.98 million open-market purchase on Dec. 22 signals insider confidence after a steep pullback, while peer semiconductor headlines remain routine noise noting automotive weakness ahead of MCHP's Feb. 4, 2027 earnings report. | Bull: High switching costs in embedded microcontrollers support a 27.5% FCF margin alongside 42.2% revenue growth, making shares attractively priced at 14.8x forward earnings relative to a 47.8x trailing P/E as profitability recovers. | Bear: Delivering the sharp earnings rebound implied by the gap between 47.8x trailing and 14.8x forward P/E carries cyclical execution risk amid soft automotive demand, while 83.6% debt-to-equity and a 12.6% ROE keep the balance sheet short of fortress quality."

@@ -59,3 +59,4 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-23 14:04:28,CVX,BUY,2,209.80,7/10,"GTC Bracket submitted. Live: 208.76, Limit: 209.8, TP: 260.95, SL: 177.45"
 2026-12-23 14:04:28,MSFT,BUY,1,461.39,7/10,"GTC Bracket submitted. Live: 459.09, Limit: 461.39, TP: 573.86, SL: 390.23"
 2026-12-23 14:04:28,ROP,BUY,1,450.94,7/10,"GTC Bracket submitted. Live: 448.70, Limit: 450.94, TP: 560.88, SL: 381.39"
+2026-12-23 14:29:32,LLY,BUY,1,1339.75,7/10,"GTC Bracket submitted. Live: 1333.08, Limit: 1339.75, TP: 1666.35, SL: 1133.12"

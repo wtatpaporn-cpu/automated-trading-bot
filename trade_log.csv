@@ -67,3 +67,4 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-24 09:59:32,NXPI,BUY,4,272.12,7/10,"GTC Bracket submitted. Live: 270.77, Limit: 272.12, TP: 338.46, SL: 230.15"
 2026-12-24 09:59:32,BLK,BUY,1,1141.89,7/10,"GTC Bracket submitted. Live: 1136.20, Limit: 1141.89, TP: 1420.26, SL: 965.77"
 2026-12-24 09:59:32,MSFT,BUY,2,465.68,7/10,"GTC Bracket submitted. Live: 463.36, Limit: 465.68, TP: 579.2, SL: 393.86"
+2026-12-25 09:59:28,SYSTEM,SKIP_CLOSED,0,N/A,N/A,Market closed; next open at 2026-12-28 09:30:00-05:00

@@ -68,3 +68,7 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-24 09:59:32,BLK,BUY,1,1141.89,7/10,"GTC Bracket submitted. Live: 1136.20, Limit: 1141.89, TP: 1420.26, SL: 965.77"
 2026-12-24 09:59:32,MSFT,BUY,2,465.68,7/10,"GTC Bracket submitted. Live: 463.36, Limit: 465.68, TP: 579.2, SL: 393.86"
 2026-12-25 09:59:28,SYSTEM,SKIP_CLOSED,0,N/A,N/A,Market closed; next open at 2026-12-28 09:30:00-05:00
+2026-12-28 09:59:31,MU,SELL,ALL,MKT,N/A,Below both 50-day and 200-day SMA
+2026-12-28 09:59:31,EMR,BUY,6,164.80,7/10,"GTC Bracket submitted. Live: 163.98, Limit: 164.8, TP: 204.97, SL: 139.38"
+2026-12-28 09:59:31,GEHC,BUY,13,80.10,7/10,"GTC Bracket submitted. Live: 79.70, Limit: 80.1, TP: 99.62, SL: 67.75"
+2026-12-28 09:59:31,SCHW,BUY,11,95.39,7/10,"GTC Bracket submitted. Live: 94.92, Limit: 95.39, TP: 118.64, SL: 80.68"

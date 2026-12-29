@@ -270,3 +270,107 @@ Timestamp,Ticker,Forward P/E,ROE (%),Score,Decision,Notes
 2026-12-28 09:59:31,GEHC,14.51,20.0%,7/10,AI_PASS,"Rubric: Growth 2/3, Fin 2/3, Val 2/2, Setup 1/2 | News: Healthcare sector headlines are routine with no company-specific setbacks or catalysts affecting GE HealthCare. | Bull: GE HealthCare offers 39.0% earnings growth, a 20.0% ROE, and manageable 87.7% debt-to-equity at an attractive 14.5 forward P/E right at its 50-day average with 12.9% upside. | Bear: Revenue growth is modest at 7.2% and free cash flow margin is somewhat light at 8.5%. | Scrutiny: Paying just 14.5 times forward earnings after a pullback to the 50-day average for 39.0% earnings growth and a 20.0% ROE gives plenty of cushion for slower 7.2% sales growth and lighter 8.5% free cash flow margins."
 2026-12-28 09:59:31,SCHW,12.29,21.1%,7/10,AI_PASS,"Rubric: Growth 2/3, Fin 2/3, Val 2/2, Setup 1/2 | News: Routine year-end market outlook commentary and value-stock mentions accompany zero short interest. | Bull: Charles Schwab pairs 16.9% revenue growth, 28.6% earnings growth, and 39.3% net margins with a very attractive 12.3 forward P/E and 22.2% analyst upside. | Bear: Shares remain slightly below the 200-day average (-0.9%), debt-to-equity is 150.8%, and results are tied to interest rates and stock market activity. | Scrutiny: At 12.3 times forward earnings with 16.9% revenue growth, 28.6% earnings growth, and 22.2% analyst upside well below its highs, the bargain valuation more than offsets rate sensitivity and a tiny dip under the 200-day average."
 2026-12-28 09:59:31,DHR,25.71,8.2%,7/10,AI_REJECT,"Rubric: Growth 2/3, Fin 2/3, Val 1/2, Setup 2/2 | News: Stronger demand and rising orders in bioprocessing along with increased hedge fund ownership support Danaher's recovery. | Bull: Danaher is rebounding with 37.8% earnings growth on 8.3% sales growth, backed by an 18.5% free cash flow margin, low 51.8% debt-to-equity, and 10.1% upside. | Bear: Return on equity is low at 8.2%, and a 25.7 forward P/E near 52-week highs leaves less bargain appeal. | Scrutiny: Paying 25.7 times forward and 39.6 times trailing earnings right at 52-week highs for 8.3% revenue growth and a low 8.2% return on equity leaves very little margin of safety."
+2026-12-29 09:59:28,ABBV,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,ACN,14.66,26.7%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=3.7%)
+2026-12-29 09:59:28,ADBE,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ADI,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ADSK,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ALAB,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ALNY,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,AMAT,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,AMT,28.97,33.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=2.5%)
+2026-12-29 09:59:28,ARM,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ASML,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,AXON,46.71,7.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (ROE=7.6%)
+2026-12-29 09:59:28,AXP,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BA,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BAC,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BKNG,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BKR,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BMY,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BNY,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,BRK.B,25.83,10.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (EarnGrowth=-27.6%)
+2026-12-29 09:59:28,C,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,CAT,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,CCEP,20.90,23.5%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.4%)
+2026-12-29 09:59:28,CDNS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,CMCSA,7.79,11.4%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=-6.1%)
+2026-12-29 09:59:28,COF,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,CPRT,19.37,15.3%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.8%)
+2026-12-29 09:59:28,CRM,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,CRWD,158.62,2.3%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=158.6, ROE=2.3%)"
+2026-12-29 09:59:28,CRWV,-36.50,-63.9%,N/A,REJECTED,Too Far From 52w High (57.2%)
+2026-12-29 09:59:28,CVS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,DDOG,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,DE,24.29,17.9%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=-2.3%)
+2026-12-29 09:59:28,DELL,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,EXC,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,FANG,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,FDX,15.05,14.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (EarnGrowth=-68.9%)
+2026-12-29 09:59:28,FER,43.39,11.6%,N/A,REJECTED,"Failed Fundamental Pre-Screen (RevGrowth=5.2%, EarnGrowth=-52.0%)"
+2026-12-29 09:59:28,GILD,16.34,-22.4%,N/A,REJECTED,"Failed Fundamental Pre-Screen (ROE=-22.4%, EarnGrowth=-20.2%, ProfitMargin=-12.5%)"
+2026-12-29 09:59:28,GM,6.16,6.3%,N/A,REJECTED,"Failed Fundamental Pre-Screen (ROE=6.3%, RevGrowth=2.9%)"
+2026-12-29 09:59:28,GOOGL,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,GS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,HD,21.21,94.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.9%)
+2026-12-29 09:59:28,HON,23.82,44.4%,N/A,REJECTED,"Failed Fundamental Pre-Screen (RevGrowth=1.3%, EarnGrowth=-63.6%)"
+2026-12-29 09:59:28,HONA,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,IBM,21.49,34.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.7%)
+2026-12-29 09:59:28,INTC,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,INTU,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,JNJ,23.07,20.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=5.9%)
+2026-12-29 09:59:28,JPM,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,KDP,13.23,6.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (ROE=6.0%)
+2026-12-29 09:59:28,KLAC,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,LITE,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,LOW,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,LRCX,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,MAR,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,MCD,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,MDLZ,19.08,15.5%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=2.3%)
+2026-12-29 09:59:28,MDT,14.79,13.9%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.5%)
+2026-12-29 09:59:28,MELI,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,MMM,19.18,73.0%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.0%)
+2026-12-29 09:59:28,MO,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,MRK,15.42,5.1%,N/A,REJECTED,"Failed Fundamental Pre-Screen (ROE=5.1%, RevGrowth=4.7%)"
+2026-12-29 09:59:28,MRNA,-58.13,-34.5%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=-58.1, ROE=-34.5%, ProfitMargin=-110.5%)"
+2026-12-29 09:59:28,MRVL,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,MS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,MSTR,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,MU,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,NBIS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,NEE,19.22,14.1%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.6%)
+2026-12-29 09:59:28,NOW,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,NVDA,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ODFL,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,ORCL,10.79,31.6%,N/A,REJECTED,Too Far From 52w High (53.1%)
+2026-12-29 09:59:28,ORLY,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,PANW,102.59,2.4%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=102.6, ROE=2.4%)"
+2026-12-29 09:59:28,PAYX,17.92,48.1%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.4%)
+2026-12-29 09:59:28,PDD,7.05,21.3%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=0.1%)
+2026-12-29 09:59:28,PEP,16.52,52.2%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=5.6%)
+2026-12-29 09:59:28,PFE,9.06,4.5%,N/A,REJECTED,"Failed Fundamental Pre-Screen (ROE=4.5%, RevGrowth=-0.4%)"
+2026-12-29 09:59:28,PG,23.48,29.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=4.0%)
+2026-12-29 09:59:28,PLTR,80.97,40.9%,N/A,REJECTED,Failed Fundamental Pre-Screen (Forward P/E=81.0)
+2026-12-29 09:59:28,PM,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,PYPL,9.63,23.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=2.0%)
+2026-12-29 09:59:28,QCOM,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,RKLB,786.39,-6.4%,N/A,REJECTED,Too Far From 52w High (62.7%)
+2026-12-29 09:59:28,ROST,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,SBUX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,SHOP,71.72,16.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (Forward P/E=71.7)
+2026-12-29 09:59:28,SNDK,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,SNPS,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,SPCX,N/A,N/A,N/A,REJECTED,Missing Fundamental Data
+2026-12-29 09:59:28,T,9.42,11.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=5.3%)
+2026-12-29 09:59:28,TER,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,TSLA,179.93,3.8%,N/A,REJECTED,"Failed Fundamental Pre-Screen (Forward P/E=179.9, ROE=3.8%, RevGrowth=-0.2%)"
+2026-12-29 09:59:28,TTWO,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,UBER,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,UNH,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,USB,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,VRTX,26.29,20.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (EarnGrowth=-39.0%)
+2026-12-29 09:59:28,VZ,9.66,15.8%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=1.5%)
+2026-12-29 09:59:28,WDC,9.01,129.6%,N/A,REJECTED,Too Far From 52w High (55.3%)
+2026-12-29 09:59:28,WFC,N/A,N/A,N/A,REJECTED,Below 50-Day & 200-Day Trend Gate
+2026-12-29 09:59:28,WMT,38.56,20.6%,N/A,REJECTED,Failed Fundamental Pre-Screen (RevGrowth=5.2%)

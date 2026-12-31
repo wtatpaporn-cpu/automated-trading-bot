@@ -83,3 +83,9 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-30 09:59:28,GEV,BUY_SUBMITTED,1,814.11,7/10,"GTC Bracket submitted. Live: 810.06, Limit: 814.11, TP: 1012.57, SL: 688.55"
 2026-12-30 09:59:28,COP,BUY_SUBMITTED,7,139.78,7/10,"GTC Bracket submitted. Live: 139.09, Limit: 139.78, TP: 173.86, SL: 118.22"
 2026-12-30 09:59:28,TMUS,BUY_SUBMITTED,6,172.16,7/10,"GTC Bracket submitted. Live: 171.30, Limit: 172.16, TP: 214.12, SL: 145.61"
+2026-12-31 09:59:38,NFLX,SELL,ALL,MKT,N/A,Below both 50-day and 200-day SMA
+2026-12-31 09:59:38,NXPI,BUY_SUBMITTED,4,265.87,8/10,"Add-on tranche | GTC Bracket submitted. Live: 264.55, Limit: 265.87, TP: 330.69, SL: 224.87"
+2026-12-31 09:59:38,AMD,BUY_SUBMITTED,2,469.93,7/10,"Add-on tranche | GTC Bracket submitted. Live: 467.59, Limit: 469.93, TP: 584.49, SL: 397.45"
+2026-12-31 09:59:38,CVX,BUY_SUBMITTED,5,215.50,7/10,"GTC Bracket submitted. Live: 214.43, Limit: 215.5, TP: 268.04, SL: 182.27"
+2026-12-31 09:59:38,BLK,BUY_SUBMITTED,1,1120.80,7/10,"Add-on tranche | GTC Bracket submitted. Live: 1115.22, Limit: 1120.8, TP: 1394.03, SL: 947.94"
+2026-12-31 09:59:38,MSFT,BUY_SUBMITTED,2,461.61,7/10,"Add-on tranche | GTC Bracket submitted. Live: 459.31, Limit: 461.61, TP: 574.14, SL: 390.42"

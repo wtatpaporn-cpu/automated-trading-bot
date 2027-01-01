@@ -89,3 +89,4 @@ Timestamp,Ticker,Action,Qty,Est. Price,Score,Notes
 2026-12-31 09:59:38,CVX,BUY_SUBMITTED,5,215.50,7/10,"GTC Bracket submitted. Live: 214.43, Limit: 215.5, TP: 268.04, SL: 182.27"
 2026-12-31 09:59:38,BLK,BUY_SUBMITTED,1,1120.80,7/10,"Add-on tranche | GTC Bracket submitted. Live: 1115.22, Limit: 1120.8, TP: 1394.03, SL: 947.94"
 2026-12-31 09:59:38,MSFT,BUY_SUBMITTED,2,461.61,7/10,"Add-on tranche | GTC Bracket submitted. Live: 459.31, Limit: 461.61, TP: 574.14, SL: 390.42"
+2027-01-01 09:59:37,SYSTEM,SKIP_CLOSED,0,N/A,N/A,Market closed; next open at 2027-01-04 09:30:00-05:00
